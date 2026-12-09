@@ -1,0 +1,175 @@
+{
+  "@@locale": "en",
+  "appName": "MALAEB",
+  "@appName": {
+    "description": "Brand name displayed in the top header"
+  },
+  "onboardBadge": "OUTDOOR & INDOOR PITCHES",
+  "@onboardBadge": {
+    "description": "Pill badge above the onboarding headline"
+  },
+  "onboardHeadline": "FIND YOUR PITCH.\nKICK OFF TONIGHT.",
+  "@onboardHeadline": {
+    "description": "Main hero headline on the onboarding screen"
+  },
+  "onboardSubtitle": "Compare live pitch availability, grab night offers, and pay cash right at the venue.",
+  "@onboardSubtitle": {
+    "description": "Supporting description below the onboarding headline"
+  },
+  "onboardGetStarted": "Get Started",
+  "@onboardGetStarted": {
+    "description": "Primary action button label on the onboarding screen"
+  },
+  "onboardAlreadyHaveAccount": "I Already Have an Account",
+  "@onboardAlreadyHaveAccount": {
+    "description": "Secondary action button label on the onboarding screen"
+  },
+  "authWelcomeBackTitle": "WELCOME BACK",
+  "authWelcomeBackSubtitle": "Sign in with your phone number to book pitches and manage your matches.",
+  "authCreateAccountTitle": "CREATE YOUR ACCOUNT",
+  "authCreateAccountSubtitle": "Enter your name, phone number, and password to start booking.",
+  "authFullNameLabel": "Full Name",
+  "authFullNameHint": "Omar El-Sayed",
+  "authPhoneNumberLabel": "Phone Number",
+  "authPhoneNumberHint": "010 9482 3105",
+  "authPasswordLabel": "Password",
+  "authPasswordSignInHint": "Enter your password",
+  "authPasswordMinLengthHint": "At least 6 characters",
+  "authForgotPassword": "Forgot password?",
+  "authSignInButton": "Sign In",
+  "authCreateAccountButton": "Create Account",
+  "authNewToMalaeb": "New to Malaeb?",
+  "authAlreadyHaveAccount": "Already have an account?",
+  "authFullNameRequired": "Please enter your full name.",
+  "authPhoneRequired": "Please enter your phone number.",
+  "authPhoneInvalid": "Please enter a valid phone number.",
+  "authPasswordRequired": "Please enter your password.",
+  "authPasswordTooShort": "Password must be at least 6 characters.",
+  "authInvalidCredentials": "Invalid phone number or password.",
+  "authPhoneAlreadyRegistered": "This phone number is already registered.",
+  "homeHotOffersTitle": "HOT OFFERS",
+  "homeDealsToday": "{count} Deals Today",
+  "@homeDealsToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBookDeal": "Book Deal",
+  "homeBrowsePitchesTitle": "BROWSE PITCHES",
+  "homePitchesCount": "{count} Pitches",
+  "@homePitchesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOutdoorPitches": "Outdoor Pitches",
+  "homeIndoorPitches": "Indoor Pitches",
+  "homeOutdoorTag": "Outdoor",
+  "homeIndoorTag": "Indoor",
+  "homePricePerHour": "{price} EGP/hr",
+  "@homePricePerHour": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNavHome": "Home",
+  "homeNavChat": "Chat",
+  "homeNavProfile": "Profile",
+  "pitchDetailsTitle": "PITCH DETAILS",
+  "pitchDetailsSelectDayDate": "SELECT DAY & DATE",
+  "pitchDetailsAvailableTimes": "AVAILABLE TIMES",
+  "pitchDetailsFreeSlotsCount": "{count} Free Slots",
+  "@pitchDetailsFreeSlotsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pitchDetailsSlotBooked": "{time} (Booked)",
+  "@pitchDetailsSlotBooked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pitchDetailsSlotFree": "{time} (Free)",
+  "@pitchDetailsSlotFree": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pitchDetailsPaymentTitle": "Payment: Cash at Venue",
+  "pitchDetailsPaymentSubtitle": "Pay {price} EGP in cash upon arrival",
+  "@pitchDetailsPaymentSubtitle": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "pitchDetailsSummaryTotal": "{price} EGP • {method}",
+  "@pitchDetailsSummaryTotal": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "pitchDetailsBookPitch": "Book Pitch",
+  "chatActiveNow": "Active now",
+  "chatMessageHint": "Message {name}...",
+  "@chatMessageHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCallCoachInfo": "Calling {coach} at {phone}",
+  "@chatCallCoachInfo": {
+    "placeholders": {
+      "coach": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTitle": "PLAYER PROFILE",
+  "profileMatchesLabel": "Matches",
+  "profileUpcomingLabel": "Upcoming",
+  "profilePaymentLabel": "Payment",
+  "profileUpcomingBookingTitle": "UPCOMING BOOKING",
+  "profileDueAtGate": "{price} EGP due at gate",
+  "@profileDueAtGate": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "profileMessageVenue": "Message Venue",
+  "profileSavedPitches": "Saved Pitches",
+  "profileSignOut": "Sign Out",
+  "profileEditComingSoon": "Profile editing will be available soon.",
+  "profileSavedPitchesInfo": "You have no saved pitches yet.",
+  "profileSignedOutInfo": "Signed out successfully.",
+  "routeNotImplemented": "This screen will be available soon.",
+  "@routeNotImplemented": {
+    "description": "Fallback message when navigating to a feature route not yet built"
+  }
+}
