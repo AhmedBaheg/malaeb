@@ -13,8 +13,8 @@ class MockProfileLocalDataSource implements ProfileLocalDataSource {
   Future<PlayerProfileModel> getPlayerProfile() async {
     return const PlayerProfileModel(
       id: 'player_omar_1',
-      fullName: 'Omar El-Sayed',
-      phoneNumber: '010 9482 3105',
+      fullName: 'Ahmed Baheg',
+      phoneNumber: '01015774093',
       roleAreaBadge: 'Midfielder • Maadi',
       matchesCount: 12,
       upcomingCount: 1,
