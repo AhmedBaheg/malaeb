@@ -168,6 +168,7 @@
   "profileEditComingSoon": "Profile editing will be available soon.",
   "profileSavedPitchesInfo": "You have no saved pitches yet.",
   "profileSignedOutInfo": "Signed out successfully.",
+  "splashTagline": "BOOK FOOTBALL PITCHES",
   "routeNotImplemented": "This screen will be available soon.",
   "@routeNotImplemented": {
     "description": "Fallback message when navigating to a feature route not yet built"

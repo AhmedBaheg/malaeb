@@ -19,4 +19,3 @@ class ScreenUtilConfig extends StatelessWidget {
     );
   }
 }
-

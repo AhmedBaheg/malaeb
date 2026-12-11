@@ -27,8 +27,7 @@ class ProfileActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor = isDestructive ? AppColors.danger : AppColors.textDark;
-    final chevronColor =
-        isDestructive ? AppColors.danger : AppColors.textMuted;
+    final chevronColor = isDestructive ? AppColors.danger : AppColors.textMuted;
 
     return Material(
       color: AppColors.inputFill,

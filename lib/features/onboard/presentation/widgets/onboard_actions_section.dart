@@ -40,4 +40,3 @@ class OnboardActionsSection extends StatelessWidget {
     );
   }
 }
-

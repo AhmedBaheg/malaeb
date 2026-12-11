@@ -71,7 +71,8 @@ class ProfileTabBody extends StatelessWidget {
                         SizedBox(height: AppDimensions.spaceLg.h),
                         ProfileUpcomingBookingCard(
                           booking: profile.upcomingBooking!,
-                          onMessageVenueTap: onMessageVenueTap ??
+                          onMessageVenueTap:
+                              onMessageVenueTap ??
                               () => context.push(AppRoutes.chat),
                         ),
                       ],

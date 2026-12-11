@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:malaeb/core/result/result.dart';
 import 'package:malaeb/core/routing/app_router.dart';
 import 'package:malaeb/core/routing/routes.dart';
 import 'package:malaeb/core/utils/validation.dart';
-import 'package:malaeb/features/auth/data/data_sources/local/mock_auth_local_data_source.dart';
-import 'package:malaeb/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:malaeb/features/auth/domain/entities/auth_user.dart';
+import 'package:malaeb/features/auth/domain/entities/auth_user_entity.dart';
+import 'package:malaeb/features/auth/domain/repo/auth_repo.dart';
 import 'package:malaeb/features/auth/domain/use_cases/create_account_use_case.dart';
 import 'package:malaeb/features/auth/domain/use_cases/sign_in_use_case.dart';
+import 'package:malaeb/features/auth/domain/use_cases/sign_out_use_case.dart';
 import 'package:malaeb/features/auth/presentation/manager/auth_bloc.dart';
 import 'package:malaeb/features/auth/presentation/manager/auth_event.dart';
 import 'package:malaeb/features/auth/presentation/manager/auth_state.dart';
@@ -25,6 +26,7 @@ import 'package:malaeb/features/home/domain/entities/pitch_category.dart';
 import 'package:malaeb/features/home/domain/use_cases/get_home_data_use_case.dart';
 import 'package:malaeb/features/home/presentation/manager/home_bloc.dart';
 import 'package:malaeb/features/home/presentation/manager/home_event.dart';
+import 'package:malaeb/features/home/presentation/manager/home_nav_cubit.dart';
 import 'package:malaeb/features/home/presentation/manager/home_state.dart';
 import 'package:malaeb/features/home/presentation/widgets/home_loading_shimmer.dart';
 import 'package:malaeb/features/onboard/data/data_sources/local/onboard_local_data_source.dart';
@@ -47,7 +49,91 @@ import 'package:malaeb/features/profile/domain/use_cases/get_player_profile_use_
 import 'package:malaeb/features/profile/presentation/manager/profile_bloc.dart';
 import 'package:malaeb/features/profile/presentation/manager/profile_event.dart';
 import 'package:malaeb/features/profile/presentation/manager/profile_state.dart';
+import 'package:malaeb/features/splash/data/data_sources/local/mock_splash_local_data_source.dart';
+import 'package:malaeb/features/splash/data/repositories/splash_repository_impl.dart';
+import 'package:malaeb/features/splash/domain/entities/splash_destination.dart';
+import 'package:malaeb/features/splash/domain/use_cases/resolve_splash_destination_use_case.dart';
+import 'package:malaeb/features/splash/presentation/manager/splash_bloc.dart';
+import 'package:malaeb/features/splash/presentation/manager/splash_event.dart';
+import 'package:malaeb/features/splash/presentation/manager/splash_state.dart';
 import 'package:malaeb/main.dart';
+
+import '../lib/di/injection.dart';
+
+
+class _FakeAuthRepo implements AuthRepo {
+  _FakeAuthRepo({
+    this.shouldFailSignOut = false,
+    this.signOutErrorMessage = 'Failed to sign out.',
+  });
+
+  final bool shouldFailSignOut;
+  final String signOutErrorMessage;
+
+  static const AuthUserEntity _defaultUser = AuthUserEntity(
+    id: 'usr_c90163fc83bb',
+    fullName: 'Ahmed Baheg',
+    phoneNumber: '01015774093',
+  );
+
+  @override
+  Future<Result<AuthUserEntity>> signIn({
+    required String phoneNumber,
+    required String password,
+  }) async {
+    final normalized = phoneNumber.replaceAll(RegExp(r'\s+'), '');
+    if (normalized != '01015774093' || password != '123456789') {
+      return const Failure(
+        errorMessage: 'Invalid phone number or password.',
+        statusCode: 401,
+      );
+    }
+    return const Success(data: _defaultUser);
+  }
+
+  @override
+  Future<Result<AuthUserEntity>> createAccount({
+    required String fullName,
+    required String phoneNumber,
+    required String password,
+  }) async {
+    final normalized = phoneNumber.replaceAll(RegExp(r'\s+'), '');
+    if (normalized == '01015774093') {
+      return const Failure(
+        errorMessage: 'This phone number is already registered.',
+        statusCode: 409,
+      );
+    }
+    return Success(
+      data: AuthUserEntity(
+        id: 'usr_new_1',
+        fullName: fullName.trim(),
+        phoneNumber: normalized,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<void>> signOut() async {
+    if (shouldFailSignOut) {
+      return Failure(errorMessage: signOutErrorMessage, statusCode: 500);
+    }
+    return const Success(data: null);
+  }
+}
+
+AuthBloc _buildFakeAuthBloc(AuthRepo repo) {
+  return AuthBloc(
+    signInUseCase: SignInUseCase(authRepo: repo),
+    createAccountUseCase: CreateAccountUseCase(authRepo: repo),
+    signOutUseCase: SignOutUseCase(authRepo: repo),
+  );
+}
+
+void _registerTestAuthBloc(AuthRepo repo) {
+  getIt.allowReassignment = true;
+  getIt.registerFactory<AuthBloc>(() => _buildFakeAuthBloc(repo));
+}
 
 void _setScreenSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
@@ -61,6 +147,10 @@ void _setScreenSize(WidgetTester tester, Size size) {
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  setUp(() {
+    _registerTestAuthBloc(_FakeAuthRepo());
   });
 
   group('Validation', () {
@@ -80,47 +170,46 @@ void main() {
   });
 
   group('OnboardBloc', () {
-    test('marks onboarding complete and emits destination for events', () async {
-      final dataSource = OnboardLocalDataSourceImpl();
-      final repository = OnboardRepositoryImpl(dataSource);
-      final bloc = OnboardBloc(CompleteOnboardUseCase(repository));
+    test(
+      'marks onboarding complete and emits destination for events',
+      () async {
+        final dataSource = OnboardLocalDataSourceImpl();
+        final repository = OnboardRepositoryImpl(dataSource);
+        final bloc = OnboardBloc(CompleteOnboardUseCase(repository));
 
-      bloc.add(const OnboardGetStartedPressed());
-      await expectLater(
-        bloc.stream,
-        emits(
-          isA<OnboardNavigate>().having(
-            (state) => state.destination,
-            'destination',
-            OnboardDestination.getStarted,
+        bloc.add(const OnboardGetStartedPressed());
+        await expectLater(
+          bloc.stream,
+          emits(
+            isA<OnboardNavigate>().having(
+              (state) => state.destination,
+              'destination',
+              OnboardDestination.getStarted,
+            ),
           ),
-        ),
-      );
-      expect(await dataSource.isOnboardCompleted(), isTrue);
+        );
+        expect(await dataSource.isOnboardCompleted(), isTrue);
 
-      bloc.add(const OnboardExistingAccountPressed());
-      await expectLater(
-        bloc.stream,
-        emits(
-          isA<OnboardNavigate>().having(
-            (state) => state.destination,
-            'destination',
-            OnboardDestination.existingAccount,
+        bloc.add(const OnboardExistingAccountPressed());
+        await expectLater(
+          bloc.stream,
+          emits(
+            isA<OnboardNavigate>().having(
+              (state) => state.destination,
+              'destination',
+              OnboardDestination.existingAccount,
+            ),
           ),
-        ),
-      );
+        );
 
-      await bloc.close();
-    });
+        await bloc.close();
+      },
+    );
   });
 
-  group('AuthBloc with MockAuthLocalDataSource', () {
-    test('signs in seeded mock user and handles invalid credentials', () async {
-      final repository = AuthRepositoryImpl(MockAuthLocalDataSource());
-      final bloc = AuthBloc(
-        signInUseCase: SignInUseCase(repository),
-        createAccountUseCase: CreateAccountUseCase(repository),
-      );
+  group('AuthBloc with FakeAuthRepo', () {
+    test('handles successful and failed sign-in states', () async {
+      final bloc = _buildFakeAuthBloc(_FakeAuthRepo());
 
       bloc.add(
         const AuthSignInSubmitted(
@@ -131,26 +220,32 @@ void main() {
       await expectLater(
         bloc.stream,
         emitsInOrder([
-          isA<AuthLoading>(),
-          isA<AuthSuccess>().having(
-            (s) => s.user.fullName,
-            'fullName',
-            'Ahmed Baheg',
-          ),
+          isA<AuthLoadingState>(),
+          isA<AuthSuccessState>()
+              .having((s) => s.userEntity.id, 'id', 'usr_c90163fc83bb')
+              .having((s) => s.userEntity.fullName, 'fullName', 'Ahmed Baheg')
+              .having(
+                (s) => s.userEntity.phoneNumber,
+                'phoneNumber',
+                '01015774093',
+              ),
         ]),
       );
 
       bloc.add(
-        const AuthSignInSubmitted(phoneNumber: '01015774093', password: 'wrong'),
+        const AuthSignInSubmitted(
+          phoneNumber: '01015774093',
+          password: 'wrong',
+        ),
       );
       await expectLater(
         bloc.stream,
         emitsInOrder([
-          isA<AuthLoading>(),
-          isA<AuthFailure>().having(
-            (s) => s.reason,
-            'reason',
-            AuthFailureReason.invalidCredentials,
+          isA<AuthLoadingState>(),
+          isA<AuthFailureState>().having(
+            (s) => s.errorMessage,
+            'errorMessage',
+            'Invalid phone number or password.',
           ),
         ]),
       );
@@ -158,12 +253,8 @@ void main() {
       await bloc.close();
     });
 
-    test('creates new account and rejects duplicate phone number', () async {
-      final repository = AuthRepositoryImpl(MockAuthLocalDataSource());
-      final bloc = AuthBloc(
-        signInUseCase: SignInUseCase(repository),
-        createAccountUseCase: CreateAccountUseCase(repository),
-      );
+    test('handles successful and failed account creation states', () async {
+      final bloc = _buildFakeAuthBloc(_FakeAuthRepo());
 
       bloc.add(
         const AuthCreateAccountSubmitted(
@@ -175,35 +266,68 @@ void main() {
       await expectLater(
         bloc.stream,
         emitsInOrder([
-          isA<AuthLoading>(),
-          isA<AuthSuccess>().having(
-            (s) => s.user.phoneNumber,
-            'phoneNumber',
-            '01011223344',
-          ),
+          isA<AuthLoadingState>(),
+          isA<AuthSuccessState>()
+              .having((s) => s.userEntity.id, 'id', 'usr_new_1')
+              .having((s) => s.userEntity.fullName, 'fullName', 'Ahmed Baheg')
+              .having(
+                (s) => s.userEntity.phoneNumber,
+                'phoneNumber',
+                '01011223344',
+              ),
         ]),
       );
 
       bloc.add(
         const AuthCreateAccountSubmitted(
           fullName: 'Duplicate',
-          phoneNumber: '01011223344',
+          phoneNumber: '01015774093',
           password: 'secret123',
         ),
       );
       await expectLater(
         bloc.stream,
         emitsInOrder([
-          isA<AuthLoading>(),
-          isA<AuthFailure>().having(
-            (s) => s.reason,
-            'reason',
-            AuthFailureReason.phoneAlreadyRegistered,
+          isA<AuthLoadingState>(),
+          isA<AuthFailureState>().having(
+            (s) => s.errorMessage,
+            'errorMessage',
+            'This phone number is already registered.',
           ),
         ]),
       );
 
       await bloc.close();
+    });
+
+    test('handles successful and failed sign-out states', () async {
+      final successBloc = _buildFakeAuthBloc(_FakeAuthRepo());
+      successBloc.add(const AuthSignOutSubmitted());
+      await expectLater(
+        successBloc.stream,
+        emitsInOrder([isA<AuthLoadingState>(), isA<AuthInitialState>()]),
+      );
+      await successBloc.close();
+
+      final failureBloc = _buildFakeAuthBloc(
+        _FakeAuthRepo(
+          shouldFailSignOut: true,
+          signOutErrorMessage: 'Unable to clear session.',
+        ),
+      );
+      failureBloc.add(const AuthSignOutSubmitted());
+      await expectLater(
+        failureBloc.stream,
+        emitsInOrder([
+          isA<AuthLoadingState>(),
+          isA<AuthFailureState>().having(
+            (s) => s.errorMessage,
+            'errorMessage',
+            'Unable to clear session.',
+          ),
+        ]),
+      );
+      await failureBloc.close();
     });
   });
 
@@ -257,11 +381,57 @@ void main() {
       await tester.tap(find.text('Sign In'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 50));
       await tester.pumpAndSettle();
 
       expect(find.text('HOT OFFERS'), findsOneWidget);
       expect(find.text('BROWSE PITCHES'), findsOneWidget);
     });
+
+    testWidgets(
+      'shows validation, failure, and navigates to Home on Create Account',
+      (tester) async {
+        _setScreenSize(tester, const Size(390, 884));
+        AppRouter.router.go(AppRoutes.register);
+
+        await tester.pumpWidget(const MalaebApp(locale: Locale('en')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Create Account'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Please enter your full name.'), findsOneWidget);
+        expect(find.text('Please enter your phone number.'), findsOneWidget);
+        expect(find.text('Please enter your password.'), findsOneWidget);
+
+        await tester.enterText(find.byType(TextFormField).at(0), 'Ahmed Baheg');
+        await tester.enterText(
+          find.byType(TextFormField).at(1),
+          '010 1577 4093',
+        );
+        await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+        await tester.tap(find.text('Create Account'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('This phone number is already registered.'),
+          findsOneWidget,
+        );
+
+        await tester.enterText(
+          find.byType(TextFormField).at(1),
+          '010 1122 3344',
+        );
+        await tester.tap(find.text('Create Account'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+
+        expect(find.text('HOT OFFERS'), findsOneWidget);
+        expect(find.text('BROWSE PITCHES'), findsOneWidget);
+      },
+    );
 
     testWidgets('renders Arabic RTL auth screens without overflow on 320x568', (
       tester,
@@ -281,6 +451,26 @@ void main() {
   });
 
   group('HomeBloc & HomeView', () {
+    test(
+      'HomeNavCubit switches tabs and ignores out-of-range indices',
+      () async {
+        final cubit = HomeNavCubit();
+        expect(cubit.state, HomeNavCubit.homeIndex);
+
+        cubit.selectTab(HomeNavCubit.chatIndex);
+        expect(cubit.state, HomeNavCubit.chatIndex);
+
+        cubit.selectTab(HomeNavCubit.profileIndex);
+        expect(cubit.state, HomeNavCubit.profileIndex);
+
+        cubit.selectTab(-1);
+        cubit.selectTab(5);
+        expect(cubit.state, HomeNavCubit.profileIndex);
+
+        await cubit.close();
+      },
+    );
+
     test('loads mock home data and filters outdoor/indoor pitches', () async {
       final repository = HomeRepositoryImpl(MockHomeLocalDataSource());
       final bloc = HomeBloc(GetHomeDataUseCase(repository));
@@ -301,7 +491,11 @@ void main() {
         bloc.stream,
         emits(
           isA<HomeLoaded>()
-              .having((s) => s.selectedCategory, 'category', PitchCategory.indoor)
+              .having(
+                (s) => s.selectedCategory,
+                'category',
+                PitchCategory.indoor,
+              )
               .having((s) => s.filteredPitches.length, 'indoor pitches', 2),
         ),
       );
@@ -366,46 +560,53 @@ void main() {
   });
 
   group('PitchDetailsBloc & PitchDetailsView', () {
-    test('loads details, ignores booked slot, and updates selections', () async {
-      final repository = PitchDetailsRepositoryImpl(
-        const MockPitchDetailsLocalDataSource(),
-      );
-      final bloc = PitchDetailsBloc(GetPitchDetailsUseCase(repository));
+    test(
+      'loads details, ignores booked slot, and updates selections',
+      () async {
+        final repository = PitchDetailsRepositoryImpl(
+          const MockPitchDetailsLocalDataSource(),
+        );
+        final bloc = PitchDetailsBloc(GetPitchDetailsUseCase(repository));
 
-      bloc.add(const PitchDetailsStarted(pitchId: 'pitch_1'));
-      await expectLater(
-        bloc.stream,
-        emitsInOrder([
-          isA<PitchDetailsLoading>(),
-          isA<PitchDetailsLoaded>()
-              .having((s) => s.details.name, 'name', 'Maadi Turf Arena')
-              .having((s) => s.selectedSlotIndex, 'first free slot', 1),
-        ]),
-      );
+        bloc.add(const PitchDetailsStarted(pitchId: 'pitch_1'));
+        await expectLater(
+          bloc.stream,
+          emitsInOrder([
+            isA<PitchDetailsLoading>(),
+            isA<PitchDetailsLoaded>()
+                .having((s) => s.details.name, 'name', 'Maadi Turf Arena')
+                .having((s) => s.selectedSlotIndex, 'first free slot', 1),
+          ]),
+        );
 
-      // Index 0 on day 1 is booked — should be ignored
-      bloc.add(const PitchDetailsSlotSelected(0));
-      bloc.add(const PitchDetailsSlotSelected(2));
-      await expectLater(
-        bloc.stream,
-        emits(
-          isA<PitchDetailsLoaded>().having((s) => s.selectedSlotIndex, 'slot', 2),
-        ),
-      );
+        // Index 0 on day 1 is booked — should be ignored
+        bloc.add(const PitchDetailsSlotSelected(0));
+        bloc.add(const PitchDetailsSlotSelected(2));
+        await expectLater(
+          bloc.stream,
+          emits(
+            isA<PitchDetailsLoaded>().having(
+              (s) => s.selectedSlotIndex,
+              'slot',
+              2,
+            ),
+          ),
+        );
 
-      // Switching to Wed Dec 9 auto-selects slot 0 (6:00 PM free)
-      bloc.add(const PitchDetailsDateSelected(1));
-      await expectLater(
-        bloc.stream,
-        emits(
-          isA<PitchDetailsLoaded>()
-              .having((s) => s.selectedDateIndex, 'date', 1)
-              .having((s) => s.selectedSlotIndex, 'slot', 0),
-        ),
-      );
+        // Switching to Wed Dec 9 auto-selects slot 0 (6:00 PM free)
+        bloc.add(const PitchDetailsDateSelected(1));
+        await expectLater(
+          bloc.stream,
+          emits(
+            isA<PitchDetailsLoaded>()
+                .having((s) => s.selectedDateIndex, 'date', 1)
+                .having((s) => s.selectedSlotIndex, 'slot', 0),
+          ),
+        );
 
-      await bloc.close();
-    });
+        await bloc.close();
+      },
+    );
 
     testWidgets(
       'renders PitchDetailsLoadingShimmer for 2s then interactive PitchDetailsView',
@@ -448,55 +649,64 @@ void main() {
       },
     );
 
-    testWidgets('renders Arabic RTL PitchDetailsView without overflow on 320x568', (
-      tester,
-    ) async {
-      _setScreenSize(tester, const Size(320, 568));
-      AppRouter.router.go(AppRoutes.pitchDetails);
+    testWidgets(
+      'renders Arabic RTL PitchDetailsView without overflow on 320x568',
+      (tester) async {
+        _setScreenSize(tester, const Size(320, 568));
+        AppRouter.router.go(AppRoutes.pitchDetails);
 
-      await tester.pumpWidget(const MalaebApp(locale: Locale('ar')));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(const MalaebApp(locale: Locale('ar')));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
 
-      expect(find.text('تفاصيل الملعب'), findsOneWidget);
-      expect(find.text('اختر اليوم والتاريخ'), findsOneWidget);
-      expect(find.text('احجز الملعب'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('تفاصيل الملعب'), findsOneWidget);
+        expect(find.text('اختر اليوم والتاريخ'), findsOneWidget);
+        expect(find.text('احجز الملعب'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('ChatBloc & ChatView', () {
-    test('loads Coach Tarek mock conversation and appends sent messages', () async {
-      final repository = ChatRepositoryImpl(MockChatLocalDataSource());
-      final bloc = ChatBloc(
-        getChatThread: GetChatThreadUseCase(repository),
-        sendChatMessage: SendChatMessageUseCase(repository),
-      );
+    test(
+      'loads Coach Tarek mock conversation and appends sent messages',
+      () async {
+        final repository = ChatRepositoryImpl(MockChatLocalDataSource());
+        final bloc = ChatBloc(
+          getChatThread: GetChatThreadUseCase(repository),
+          sendChatMessage: SendChatMessageUseCase(repository),
+        );
 
-      bloc.add(const ChatStarted());
-      await expectLater(
-        bloc.stream,
-        emitsInOrder([
-          isA<ChatLoading>(),
-          isA<ChatLoaded>()
-              .having((s) => s.thread.coachName, 'coachName', 'Coach Tarek')
-              .having((s) => s.thread.messages.length, 'messages count', 3),
-        ]),
-      );
+        bloc.add(const ChatStarted());
+        await expectLater(
+          bloc.stream,
+          emitsInOrder([
+            isA<ChatLoading>(),
+            isA<ChatLoaded>()
+                .having((s) => s.thread.coachName, 'coachName', 'Coach Tarek')
+                .having((s) => s.thread.messages.length, 'messages count', 3),
+          ]),
+        );
 
-      bloc.add(const ChatMessageSent('On my way now!'));
-      await expectLater(
-        bloc.stream,
-        emits(
-          isA<ChatLoaded>()
-              .having((s) => s.thread.messages.length, 'messages count', 4)
-              .having((s) => s.thread.messages.last.text, 'last', 'On my way now!'),
-        ),
-      );
+        bloc.add(const ChatMessageSent('On my way now!'));
+        await expectLater(
+          bloc.stream,
+          emits(
+            isA<ChatLoaded>()
+                .having((s) => s.thread.messages.length, 'messages count', 4)
+                .having(
+                  (s) => s.thread.messages.last.text,
+                  'last',
+                  'On my way now!',
+                ),
+          ),
+        );
 
-      await bloc.close();
-    });
+        await bloc.close();
+      },
+    );
 
     testWidgets('renders ChatView, sends message, and triggers call snackbar', (
       tester,
@@ -537,32 +747,35 @@ void main() {
   });
 
   group('ProfileBloc & ProfileView', () {
-    test('loads Omar El-Sayed mock profile, stats, and upcoming booking', () async {
-      final repository = ProfileRepositoryImpl(
-        const MockProfileLocalDataSource(),
-      );
-      final bloc = ProfileBloc(
-        getPlayerProfile: GetPlayerProfileUseCase(repository),
-      );
+    test(
+      'loads Omar El-Sayed mock profile, stats, and upcoming booking',
+      () async {
+        final repository = ProfileRepositoryImpl(
+          const MockProfileLocalDataSource(),
+        );
+        final bloc = ProfileBloc(
+          getPlayerProfile: GetPlayerProfileUseCase(repository),
+        );
 
-      bloc.add(const ProfileStarted());
-      await expectLater(
-        bloc.stream,
-        emitsInOrder([
-          isA<ProfileLoading>(),
-          isA<ProfileLoaded>()
-              .having((s) => s.profile.fullName, 'fullName', 'Omar El-Sayed')
-              .having((s) => s.profile.matchesCount, 'matches', 12)
-              .having(
-                (s) => s.profile.upcomingBooking?.venueName,
-                'venueName',
-                'Maadi Turf Arena',
-              ),
-        ]),
-      );
+        bloc.add(const ProfileStarted());
+        await expectLater(
+          bloc.stream,
+          emitsInOrder([
+            isA<ProfileLoading>(),
+            isA<ProfileLoaded>()
+                .having((s) => s.profile.fullName, 'fullName', 'Ahmed Baheg')
+                .having((s) => s.profile.matchesCount, 'matches', 12)
+                .having(
+                  (s) => s.profile.upcomingBooking?.venueName,
+                  'venueName',
+                  'Maadi Turf Arena',
+                ),
+          ]),
+        );
 
-      await bloc.close();
-    });
+        await bloc.close();
+      },
+    );
 
     testWidgets(
       'renders Profile tab in HomeView, switches to Chat, triggers snackbars, and signs out',
@@ -573,14 +786,15 @@ void main() {
         await tester.pumpWidget(const MalaebApp(locale: Locale('en')));
         await tester.pump();
         await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(milliseconds: 50));
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Profile'));
         await tester.pumpAndSettle();
 
         expect(find.text('PLAYER PROFILE'), findsOneWidget);
-        expect(find.text('Omar El-Sayed'), findsOneWidget);
-        expect(find.text('010 9482 3105'), findsOneWidget);
+        expect(find.text('Ahmed Baheg'), findsOneWidget);
+        expect(find.text('01015774093'), findsOneWidget);
         expect(find.text('Midfielder • Maadi'), findsOneWidget);
         expect(find.text('12'), findsOneWidget);
         expect(find.text('CASH'), findsOneWidget);
@@ -627,6 +841,102 @@ void main() {
       expect(find.text('الحجز القادم'), findsOneWidget);
       expect(find.text('الملاعب المحفوظة'), findsOneWidget);
       expect(find.text('تسجيل الخروج'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('SplashBloc & SplashView', () {
+    test(
+      'resolves onboard, login, and home dynamically from mock session flags',
+      () async {
+        Future<SplashDestination> resolve({
+          required bool hasCompletedOnboard,
+          required bool isSignedIn,
+        }) async {
+          final repository = SplashRepositoryImpl(
+            MockSplashLocalDataSource(
+              delay: Duration.zero,
+              hasCompletedOnboard: hasCompletedOnboard,
+              isSignedIn: isSignedIn,
+            ),
+          );
+          final bloc = SplashBloc(
+            resolveSplashDestination: ResolveSplashDestinationUseCase(
+              repository,
+            ),
+          );
+          late SplashDestination result;
+          bloc.add(const SplashStarted());
+          await expectLater(
+            bloc.stream,
+            emitsInOrder([
+              isA<SplashLoading>(),
+              isA<SplashNavigate>().having(
+                (s) {
+                  result = s.destination;
+                  return s.destination;
+                },
+                'destination',
+                anything,
+              ),
+            ]),
+          );
+          await bloc.close();
+          return result;
+        }
+
+        expect(
+          await resolve(hasCompletedOnboard: false, isSignedIn: false),
+          SplashDestination.onboard,
+        );
+        expect(
+          await resolve(hasCompletedOnboard: true, isSignedIn: false),
+          SplashDestination.login,
+        );
+        expect(
+          await resolve(hasCompletedOnboard: true, isSignedIn: true),
+          SplashDestination.home,
+        );
+      },
+    );
+
+    testWidgets(
+      'renders SplashView then navigates dynamically to OnboardView',
+      (tester) async {
+        _setScreenSize(tester, const Size(390, 884));
+        AppRouter.router.go(AppRoutes.splash);
+
+        await tester.pumpWidget(const MalaebApp(locale: Locale('en')));
+        await tester.pump();
+
+        expect(find.text('MALAEB'), findsOneWidget);
+        expect(find.text('BOOK FOOTBALL PITCHES'), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+
+        expect(find.text('OUTDOOR & INDOOR PITCHES'), findsOneWidget);
+        expect(find.text('Get Started'), findsOneWidget);
+      },
+    );
+
+    testWidgets('renders Arabic RTL SplashView without overflow on 320x568', (
+      tester,
+    ) async {
+      _setScreenSize(tester, const Size(320, 568));
+      AppRouter.router.go(AppRoutes.splash);
+
+      await tester.pumpWidget(const MalaebApp(locale: Locale('ar')));
+      await tester.pump();
+
+      expect(find.text('ملاعب'), findsOneWidget);
+      expect(find.text('احجز ملاعب كرة القدم'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ملاعب خارجية وداخلية'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

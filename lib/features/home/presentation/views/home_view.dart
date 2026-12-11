@@ -1,41 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_navigation_bar.dart';
 import '../../../chat/presentation/widgets/chat_tab_body.dart';
 import '../../../profile/presentation/widgets/profile_tab_body.dart';
+import '../manager/home_nav_cubit.dart';
 import '../widgets/home_tab_body.dart';
 
-/// Root Home shell view managing bottom navigation tabs identically to the reference.
-class HomeView extends StatefulWidget {
+/// Root Home shell view managing bottom navigation tabs via [HomeNavCubit].
+class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
   @override
-  State<HomeView> createState() => _HomeViewState();
-}
-
-class _HomeViewState extends State<HomeView> {
-  int currentIndex = 0;
-
-  late final List<Widget> pages = [
-    HomeTabBody(onProfileTap: () => setState(() => currentIndex = 2)),
-    const ChatTabBody(),
-    ProfileTabBody(onMessageVenueTap: () => setState(() => currentIndex = 1)),
-  ];
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.lightBackground,
-      bottomNavigationBar: AppBottomNavigationBar(
-        currentIndex: currentIndex,
-        onTap: (index) {
-          setState(() {
-            currentIndex = index;
-          });
-        },
+    final navCubit = context.read<HomeNavCubit>();
+    final pages = [
+      HomeTabBody(
+        onProfileTap: () => navCubit.selectTab(HomeNavCubit.profileIndex),
       ),
-      body: pages.elementAt(currentIndex),
+      const ChatTabBody(),
+      ProfileTabBody(
+        onMessageVenueTap: () => navCubit.selectTab(HomeNavCubit.chatIndex),
+      ),
+    ];
+
+    return BlocBuilder<HomeNavCubit, int>(
+      builder: (context, currentIndex) {
+        return Scaffold(
+          backgroundColor: AppColors.lightBackground,
+          bottomNavigationBar: AppBottomNavigationBar(
+            currentIndex: currentIndex,
+            onTap: navCubit.selectTab,
+          ),
+          body: pages.elementAt(currentIndex),
+        );
+      },
     );
   }
 }

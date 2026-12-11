@@ -43,4 +43,3 @@ class OnboardHeroCopy extends StatelessWidget {
     );
   }
 }
-

@@ -37,12 +37,16 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  dio: ^5.8.0+1
   flutter_bloc: ^9.1.2
   flutter_screenutil: ^5.9.3
   flutter_svg: ^2.5.1
   google_fonts: ^9.0.0
   go_router: ^18.2.0
   shimmer: ^4.0.0
+  flutter_secure_storage: ^11.2.0
+  get_it: ^9.3.0
+  injectable: ^3.0.0
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +58,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  injectable_generator: ^3.1.4
+  build_runner: ^2.16.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

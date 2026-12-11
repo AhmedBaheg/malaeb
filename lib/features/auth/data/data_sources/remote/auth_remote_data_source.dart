@@ -12,4 +12,6 @@ abstract interface class AuthRemoteDataSource {
     required String phoneNumber,
     required String password,
   });
+
+  Future<void> signOut();
 }

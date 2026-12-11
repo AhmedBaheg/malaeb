@@ -74,4 +74,10 @@ abstract final class AppDimensions {
   static const double profileStatCardMinHeight = 74.0;
   static const double profileChevronSize = 24.0;
   static const double profileSignOutIconSize = 18.0;
+  static const double splashLogoBoxSize = 88.0;
+  static const double splashLogoRadius = 22.0;
+  static const double splashLogoIconSize = 44.0;
+  static const double splashProgressWidth = 112.0;
+  static const double splashProgressHeight = 4.0;
+  static const double splashBrandToProgressGap = 56.0;
 }

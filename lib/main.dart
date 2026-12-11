@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:malaeb/core/di/injection.dart';
 
 import 'core/localization/generated/app_localizations.dart';
 import 'core/responsive/screen_util_config.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await configureDependencies();
+
   runApp(const MalaebApp());
 }
 
-/// Root widget configuring ScreenUtil, localization, theme, and GoRouter.
 class MalaebApp extends StatelessWidget {
   const MalaebApp({super.key, this.locale});
 

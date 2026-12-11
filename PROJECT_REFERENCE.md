@@ -477,7 +477,7 @@ lib/core/routing/
 
 | Decision | Project Value |
 |---|---|
-| State Management | `flutter_bloc` (Bloc with Events & States) |
+| State Management | `flutter_bloc` (Bloc with Events & States; `HomeNavCubit` for Home bottom nav per user request) |
 | Localization | Flutter `gen-l10n` + ARB (`lib/core/localization/l10n`) |
 | Supported Languages | Arabic (`ar`) + English (`en`) |
 | Responsive Library | `flutter_screenutil` |
@@ -486,7 +486,7 @@ lib/core/routing/
 | Font Families | `Barlow Condensed` & `Lexend` via `google_fonts` |
 | Theme Modes | Dark hero theme (`#3B2D2B` surface, `#932C17` primary) |
 | Routing Solution | `go_router` (`MaterialApp.router`, `lib/core/routing/app_router.dart`) |
-| Mock Data per Screen | `[onboard]`: No (ARB + local completion flag); `[auth]`: Yes (`MockAuthLocalDataSource`); `[home]`: Yes (`MockHomeLocalDataSource`); `[pitch_details]`: Yes (`MockPitchDetailsLocalDataSource`); `[chat]`: Yes (`MockChatLocalDataSource`); `[profile]`: Yes (`MockProfileLocalDataSource`) |
+| Mock Data per Screen | `[splash]`: Yes (`MockSplashLocalDataSource`); `[onboard]`: No (ARB + local completion flag); `[auth]`: Yes (`MockAuthLocalDataSource`); `[home]`: Yes (`MockHomeLocalDataSource`); `[pitch_details]`: Yes (`MockPitchDetailsLocalDataSource`); `[chat]`: Yes (`MockChatLocalDataSource`); `[profile]`: Yes (`MockProfileLocalDataSource`) |
 | GitHub Feature Code Style Reference | Feature واحدة فقط؛ الرابط المحدد من المستخدم أو `lib/features/auth/` |
 | Local Feature Reference Path | `D:\AhmedBaheg\StudioProjects\shop_lite_premium\lib\features\auth` |
 | Data Sources | Local + Remote داخل كل Feature حسب الحاجة |

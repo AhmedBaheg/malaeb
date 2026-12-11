@@ -20,4 +20,3 @@ abstract final class AppTheme {
     fontFamily: GoogleFonts.lexend().fontFamily,
   );
 }
-

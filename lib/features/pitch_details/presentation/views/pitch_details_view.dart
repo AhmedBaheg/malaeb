@@ -92,7 +92,9 @@ class PitchDetailsView extends StatelessWidget {
                               .add(PitchDetailsSlotSelected(index)),
                         ),
                         SizedBox(height: AppDimensions.spaceLg.h),
-                        PitchCashPaymentCard(pricePerHour: details.pricePerHour),
+                        PitchCashPaymentCard(
+                          pricePerHour: details.pricePerHour,
+                        ),
                       ],
                     ),
                   ),

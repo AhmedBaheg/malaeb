@@ -81,7 +81,9 @@ class PitchPhotosGallery extends StatelessWidget {
                         color: isSelected
                             ? AppColors.primary
                             : AppColors.inputBorder,
-                        width: isSelected ? 2.0 : AppDimensions.inputBorderWidth,
+                        width: isSelected
+                            ? 2.0
+                            : AppDimensions.inputBorderWidth,
                       ),
                     ),
                     clipBehavior: Clip.antiAlias,

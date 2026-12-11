@@ -8,8 +8,8 @@ import '../localization/generated/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-/// Shared bottom navigation bar following the reference app's navigation pattern.
-class AppBottomNavigationBar extends StatefulWidget {
+/// Shared stateless bottom navigation bar controlled via [currentIndex] and [onTap].
+class AppBottomNavigationBar extends StatelessWidget {
   const AppBottomNavigationBar({
     super.key,
     this.onTap,
@@ -19,13 +19,8 @@ class AppBottomNavigationBar extends StatefulWidget {
   final ValueChanged<int>? onTap;
   final int currentIndex;
 
-  @override
-  State<AppBottomNavigationBar> createState() => _AppBottomNavigationBarState();
-}
-
-class _AppBottomNavigationBarState extends State<AppBottomNavigationBar> {
   Widget _navIcon(String assetPath, int index) {
-    final color = widget.currentIndex == index
+    final color = currentIndex == index
         ? AppColors.primary
         : AppColors.textMuted;
     return Padding(
@@ -54,8 +49,8 @@ class _AppBottomNavigationBarState extends State<AppBottomNavigationBar> {
         ),
       ),
       child: BottomNavigationBar(
-        currentIndex: widget.currentIndex,
-        onTap: (index) => widget.onTap?.call(index),
+        currentIndex: currentIndex,
+        onTap: onTap,
         type: BottomNavigationBarType.fixed,
         backgroundColor: AppColors.inputFill,
         elevation: 0,

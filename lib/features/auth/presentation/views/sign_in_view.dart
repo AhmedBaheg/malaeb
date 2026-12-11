@@ -45,10 +45,13 @@ class _SignInViewState extends State<SignInView> {
     final l10n = AppLocalizations.of(context);
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is AuthSuccess) {
+        if (state is AuthSuccessState) {
           context.go(AppRoutes.home);
-        } else if (state is AuthFailure) {
-          AppSnackBar.showError(context, localizeAuthFailure(l10n, state.reason));
+        } else if (state is AuthFailureState) {
+          AppSnackBar.showError(
+            context,
+            localizeAuthFailure(l10n, state.errorMessage),
+          );
         }
       },
       builder: (context, state) {
@@ -94,7 +97,7 @@ class _SignInViewState extends State<SignInView> {
                             SizedBox(height: AppDimensions.spaceLg.h),
                             AppPrimaryButton(
                               label: l10n.authSignInButton,
-                              isLoading: state is AuthLoading,
+                              isLoading: state is AuthLoadingState,
                               onPressed: _onSubmit,
                             ),
                           ],

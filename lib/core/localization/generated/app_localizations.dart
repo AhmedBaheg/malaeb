@@ -500,6 +500,12 @@ abstract class AppLocalizations {
   /// **'Signed out successfully.'**
   String get profileSignedOutInfo;
 
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'BOOK FOOTBALL PITCHES'**
+  String get splashTagline;
+
   /// Fallback message when navigating to a feature route not yet built
   ///
   /// In en, this message translates to:

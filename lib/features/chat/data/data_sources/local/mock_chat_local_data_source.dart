@@ -17,8 +17,7 @@ class MockChatLocalDataSource implements ChatLocalDataSource {
   final List<ChatMessageModel> _messages = [
     const ChatMessageModel(
       id: 'msg_1',
-      text:
-          'Salam Omar! Your 7:00 PM slot on Pitch 1 is reserved.\nLet me know if you need bibs or an extra ball.',
+      text: 'Salam Omar! Your 7:00 PM slot on Pitch 1 is reserved.\nLet me know if you need bibs or an extra ball.',
       timestampLabel: '4:12 PM',
       isFromUser: false,
     ),
@@ -31,8 +30,7 @@ class MockChatLocalDataSource implements ChatLocalDataSource {
     ),
     const ChatMessageModel(
       id: 'msg_3',
-      text:
-          'Of course — 450 EGP cash when you arrive.\nSee you at 6:50 PM!',
+      text: 'Of course — 450 EGP cash when you arrive.\nSee you at 6:50 PM!',
       timestampLabel: '4:16 PM',
       isFromUser: false,
     ),

@@ -1,6 +1,7 @@
 /// Centralized route path constants for GoRouter navigation.
 abstract final class AppRoutes {
-  static const String onboard = '/';
+  static const String splash = '/';
+  static const String onboard = '/onboard';
   static const String register = '/register';
   static const String login = '/login';
   static const String home = '/home';

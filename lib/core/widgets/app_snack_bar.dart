@@ -22,7 +22,10 @@ abstract final class AppSnackBar {
     final (accentColor, icon) = switch (type) {
       AppSnackBarType.success => (AppColors.badgeGreen, Icons.check_rounded),
       AppSnackBarType.error => (AppColors.error, Icons.error_outline_rounded),
-      AppSnackBarType.warning => (AppColors.warning, Icons.warning_amber_rounded),
+      AppSnackBarType.warning => (
+        AppColors.warning,
+        Icons.warning_amber_rounded,
+      ),
       AppSnackBarType.info => (AppColors.primary, Icons.info_outline_rounded),
     };
 
@@ -65,9 +68,7 @@ abstract final class AppSnackBar {
                   ),
                 ),
                 SizedBox(width: AppDimensions.spaceSm.w),
-                Expanded(
-                  child: Text(message, style: AppTextStyles.labelBadge),
-                ),
+                Expanded(child: Text(message, style: AppTextStyles.labelBadge)),
                 SizedBox(width: AppDimensions.spaceXs.w),
                 InkWell(
                   onTap: messenger.hideCurrentSnackBar,

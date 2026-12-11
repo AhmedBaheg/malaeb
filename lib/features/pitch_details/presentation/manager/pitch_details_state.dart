@@ -30,7 +30,8 @@ final class PitchDetailsLoaded extends PitchDetailsState {
   final int selectedDateIndex;
   final int selectedSlotIndex;
 
-  PitchDateSchedule get selectedSchedule => details.schedules[selectedDateIndex];
+  PitchDateSchedule get selectedSchedule =>
+      details.schedules[selectedDateIndex];
 
   PitchTimeSlot get selectedSlot => selectedSchedule.slots[selectedSlotIndex];
 

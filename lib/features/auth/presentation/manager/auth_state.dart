@@ -1,30 +1,25 @@
-import '../../domain/entities/auth_user.dart';
+import 'package:malaeb/features/auth/domain/entities/auth_user_entity.dart';
 
-/// Base state for [AuthBloc].
 sealed class AuthState {
   const AuthState();
 }
 
-/// Initial idle authentication state.
-final class AuthInitial extends AuthState {
-  const AuthInitial();
+final class AuthInitialState extends AuthState {
+  const AuthInitialState();
 }
 
-/// Emitted while an authentication request is in progress.
-final class AuthLoading extends AuthState {
-  const AuthLoading();
+final class AuthLoadingState extends AuthState {
+  const AuthLoadingState();
 }
 
-/// Emitted when sign-in or registration succeeds.
-final class AuthSuccess extends AuthState {
-  const AuthSuccess(this.user);
+final class AuthSuccessState extends AuthState {
+  const AuthSuccessState({required this.userEntity});
 
-  final AuthUser user;
+  final AuthUserEntity userEntity;
 }
 
-/// Emitted when authentication fails with a domain [reason].
-final class AuthFailure extends AuthState {
-  const AuthFailure(this.reason);
+final class AuthFailureState extends AuthState {
+  const AuthFailureState({required this.errorMessage});
 
-  final AuthFailureReason reason;
+  final String errorMessage;
 }

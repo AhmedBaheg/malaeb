@@ -1,40 +1,45 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+import 'package:malaeb/core/result/result.dart';
+import 'package:malaeb/features/auth/domain/entities/auth_user_entity.dart';
+import 'package:malaeb/features/auth/domain/use_cases/sign_out_use_case.dart';
 
-import '../../domain/entities/auth_user.dart';
 import '../../domain/use_cases/create_account_use_case.dart';
 import '../../domain/use_cases/sign_in_use_case.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
-/// Coordinates sign-in and account creation flows via Bloc events.
+@injectable
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc({
-    required SignInUseCase signInUseCase,
-    required CreateAccountUseCase createAccountUseCase,
-  }) : this._internal(signInUseCase, createAccountUseCase);
-
-  AuthBloc._internal(this._signInUseCase, this._createAccountUseCase)
-    : super(const AuthInitial()) {
-    on<AuthSignInSubmitted>(_onSignInSubmitted);
-    on<AuthCreateAccountSubmitted>(_onCreateAccountSubmitted);
-  }
-
   final SignInUseCase _signInUseCase;
   final CreateAccountUseCase _createAccountUseCase;
+  final SignOutUseCase _signOutUseCase;
+
+  AuthBloc({
+    required this._signInUseCase,
+    required this._createAccountUseCase,
+    required this._signOutUseCase,
+  }) : super(const AuthInitialState()) {
+    on<AuthSignInSubmitted>(_onSignInSubmitted);
+    on<AuthCreateAccountSubmitted>(_onCreateAccountSubmitted);
+    on<AuthSignOutSubmitted>(_onSignOutSubmitted);
+  }
 
   Future<void> _onSignInSubmitted(
     AuthSignInSubmitted event,
     Emitter<AuthState> emit,
   ) async {
-    emit(const AuthLoading());
-    try {
-      final user = await _signInUseCase(
-        phoneNumber: event.phoneNumber,
-        password: event.password,
-      );
-      emit(AuthSuccess(user));
-    } on AuthException catch (error) {
-      emit(AuthFailure(error.reason));
+    emit(const AuthLoadingState());
+
+    final result = await _signInUseCase(
+      phoneNumber: event.phoneNumber,
+      password: event.password,
+    );
+
+    if (result is Success<AuthUserEntity>) {
+      emit(AuthSuccessState(userEntity: result.data));
+    } else if (result is Failure<AuthUserEntity>) {
+      emit(AuthFailureState(errorMessage: result.errorMessage));
     }
   }
 
@@ -42,16 +47,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthCreateAccountSubmitted event,
     Emitter<AuthState> emit,
   ) async {
-    emit(const AuthLoading());
-    try {
-      final user = await _createAccountUseCase(
-        fullName: event.fullName,
-        phoneNumber: event.phoneNumber,
-        password: event.password,
-      );
-      emit(AuthSuccess(user));
-    } on AuthException catch (error) {
-      emit(AuthFailure(error.reason));
+    emit(const AuthLoadingState());
+
+    final result = await _createAccountUseCase(
+      fullName: event.fullName,
+      phoneNumber: event.phoneNumber,
+      password: event.password,
+    );
+
+    if (result is Success<AuthUserEntity>) {
+      emit(AuthSuccessState(userEntity: result.data));
+    } else if (result is Failure<AuthUserEntity>) {
+      emit(AuthFailureState(errorMessage: result.errorMessage));
+    }
+  }
+
+  Future<void> _onSignOutSubmitted(
+    AuthSignOutSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoadingState());
+    final result = await _signOutUseCase();
+    if (result is Success<void>) {
+      emit(const AuthInitialState());
+    } else if (result is Failure<void>) {
+      emit(AuthFailureState(errorMessage: result.errorMessage));
     }
   }
 }

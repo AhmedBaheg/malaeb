@@ -55,9 +55,7 @@ class PitchTitleLocationSection extends StatelessWidget {
               height: AppDimensions.buttonIconSize.r,
             ),
             SizedBox(width: AppDimensions.spaceXxs.w),
-            Expanded(
-              child: Text(fullAddress, style: AppTextStyles.bodyMedium),
-            ),
+            Expanded(child: Text(fullAddress, style: AppTextStyles.bodyMedium)),
           ],
         ),
       ],

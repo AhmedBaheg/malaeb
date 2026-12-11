@@ -20,7 +20,9 @@ class AuthHeader extends StatelessWidget {
     final boxSize = hasBack
         ? AppDimensions.registerLogoBoxSize.r
         : AppDimensions.authLogoBoxSize.r;
-    final logoGap = hasBack ? AppDimensions.spaceXxs.w : AppDimensions.spaceXs.w;
+    final logoGap = hasBack
+        ? AppDimensions.spaceXxs.w
+        : AppDimensions.spaceXs.w;
 
     final brandLockup = Row(
       mainAxisSize: MainAxisSize.min,
@@ -45,7 +47,10 @@ class AuthHeader extends StatelessWidget {
     );
 
     if (!hasBack) {
-      return Align(alignment: AlignmentDirectional.centerStart, child: brandLockup);
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: brandLockup,
+      );
     }
 
     return Row(

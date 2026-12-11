@@ -237,5 +237,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignedOutInfo => 'Signed out successfully.';
 
   @override
+  String get splashTagline => 'BOOK FOOTBALL PITCHES';
+
+  @override
   String get routeNotImplemented => 'This screen will be available soon.';
 }

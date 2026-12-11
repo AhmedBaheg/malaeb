@@ -12,4 +12,3 @@ final class OnboardGetStartedPressed extends OnboardEvent {
 final class OnboardExistingAccountPressed extends OnboardEvent {
   const OnboardExistingAccountPressed();
 }
-

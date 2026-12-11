@@ -37,4 +37,3 @@ class OnboardBrandHeader extends StatelessWidget {
     );
   }
 }
-

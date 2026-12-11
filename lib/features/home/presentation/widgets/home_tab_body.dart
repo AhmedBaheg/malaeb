@@ -65,10 +65,8 @@ class HomeTabBody extends StatelessWidget {
                         onCategorySelected: (category) => context
                             .read<HomeBloc>()
                             .add(HomeCategorySelected(category)),
-                        onPitchTap: (pitch) => context.push(
-                          AppRoutes.pitchDetails,
-                          extra: pitch,
-                        ),
+                        onPitchTap: (pitch) =>
+                            context.push(AppRoutes.pitchDetails, extra: pitch),
                       ),
                     ],
                   ),

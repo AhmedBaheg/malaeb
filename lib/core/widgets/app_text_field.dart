@@ -52,7 +52,10 @@ class AppTextField extends StatelessWidget {
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [Text(label, style: AppTextStyles.inputLabel), ?labelAction],
+          children: [
+            Text(label, style: AppTextStyles.inputLabel),
+            ?labelAction,
+          ],
         ),
         SizedBox(height: AppDimensions.spaceXxs.h),
         TextFormField(

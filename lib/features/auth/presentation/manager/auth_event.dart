@@ -3,7 +3,6 @@ sealed class AuthEvent {
   const AuthEvent();
 }
 
-/// Dispatched when the user submits the Sign In form.
 final class AuthSignInSubmitted extends AuthEvent {
   const AuthSignInSubmitted({
     required this.phoneNumber,
@@ -14,7 +13,6 @@ final class AuthSignInSubmitted extends AuthEvent {
   final String password;
 }
 
-/// Dispatched when the user submits the Create Account form.
 final class AuthCreateAccountSubmitted extends AuthEvent {
   const AuthCreateAccountSubmitted({
     required this.fullName,
@@ -25,4 +23,8 @@ final class AuthCreateAccountSubmitted extends AuthEvent {
   final String fullName;
   final String phoneNumber;
   final String password;
+}
+
+final class AuthSignOutSubmitted extends AuthEvent {
+  const AuthSignOutSubmitted();
 }

@@ -1,10 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:malaeb/core/di/injection.dart';
 
-import '../../features/auth/data/data_sources/local/mock_auth_local_data_source.dart';
-import '../../features/auth/data/repositories/auth_repository_impl.dart';
-import '../../features/auth/domain/use_cases/create_account_use_case.dart';
-import '../../features/auth/domain/use_cases/sign_in_use_case.dart';
 import '../../features/auth/presentation/manager/auth_bloc.dart';
 import '../../features/auth/presentation/views/create_account_view.dart';
 import '../../features/auth/presentation/views/sign_in_view.dart';
@@ -21,6 +18,7 @@ import '../../features/home/domain/entities/pitch_entity.dart';
 import '../../features/home/domain/use_cases/get_home_data_use_case.dart';
 import '../../features/home/presentation/manager/home_bloc.dart';
 import '../../features/home/presentation/manager/home_event.dart';
+import '../../features/home/presentation/manager/home_nav_cubit.dart';
 import '../../features/home/presentation/views/home_view.dart';
 import '../../features/onboard/data/data_sources/local/onboard_local_data_source.dart';
 import '../../features/onboard/data/repositories/onboard_repository_impl.dart';
@@ -39,19 +37,34 @@ import '../../features/profile/domain/use_cases/get_player_profile_use_case.dart
 import '../../features/profile/presentation/manager/profile_bloc.dart';
 import '../../features/profile/presentation/manager/profile_event.dart';
 import '../../features/profile/presentation/views/profile_view.dart';
+import '../../features/splash/data/data_sources/local/mock_splash_local_data_source.dart';
+import '../../features/splash/data/repositories/splash_repository_impl.dart';
+import '../../features/splash/domain/use_cases/resolve_splash_destination_use_case.dart';
+import '../../features/splash/presentation/manager/splash_bloc.dart';
+import '../../features/splash/presentation/manager/splash_event.dart';
+import '../../features/splash/presentation/views/splash_view.dart';
 import '../widgets/pending_route_view.dart';
 import 'routes.dart';
 
 /// Centralized GoRouter configuration for the application.
 abstract final class AppRouter {
-  static final MockAuthLocalDataSource _mockAuthLocalDataSource =
-      MockAuthLocalDataSource();
+  static AuthBloc _createAuthBloc() {
+    return getIt<AuthBloc>();
+  }
+
   static final MockChatLocalDataSource _mockChatLocalDataSource =
       MockChatLocalDataSource();
 
   static final GoRouter router = GoRouter(
-    initialLocation: AppRoutes.onboard,
+    initialLocation: AppRoutes.splash,
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => BlocProvider<SplashBloc>(
+          create: (_) => _createSplashBloc()..add(const SplashStarted()),
+          child: const SplashView(),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.onboard,
         builder: (context, state) => BlocProvider<OnboardBloc>(
@@ -77,6 +90,7 @@ abstract final class AppRouter {
         path: AppRoutes.home,
         builder: (context, state) => MultiBlocProvider(
           providers: [
+            BlocProvider<HomeNavCubit>(create: (_) => HomeNavCubit()),
             BlocProvider<HomeBloc>(
               create: (_) => _createHomeBloc()..add(const HomeStarted()),
             ),
@@ -101,8 +115,9 @@ abstract final class AppRouter {
               ? state.extra as PitchEntity
               : null;
           return BlocProvider<PitchDetailsBloc>(
-            create: (_) => _createPitchDetailsBloc()
-              ..add(PitchDetailsStarted(pitchId: pitch?.id ?? 'pitch_1')),
+            create: (_) =>
+                _createPitchDetailsBloc()
+                  ..add(PitchDetailsStarted(pitchId: pitch?.id ?? 'pitch_1')),
             child: const PitchDetailsView(),
           );
         },
@@ -138,14 +153,6 @@ abstract final class AppRouter {
     return OnboardBloc(CompleteOnboardUseCase(repository));
   }
 
-  static AuthBloc _createAuthBloc() {
-    final repository = AuthRepositoryImpl(_mockAuthLocalDataSource);
-    return AuthBloc(
-      signInUseCase: SignInUseCase(repository),
-      createAccountUseCase: CreateAccountUseCase(repository),
-    );
-  }
-
   static HomeBloc _createHomeBloc() {
     final repository = HomeRepositoryImpl(MockHomeLocalDataSource());
     return HomeBloc(GetHomeDataUseCase(repository));
@@ -171,5 +178,12 @@ abstract final class AppRouter {
       const MockProfileLocalDataSource(),
     );
     return ProfileBloc(getPlayerProfile: GetPlayerProfileUseCase(repository));
+  }
+
+  static SplashBloc _createSplashBloc() {
+    final repository = SplashRepositoryImpl(const MockSplashLocalDataSource());
+    return SplashBloc(
+      resolveSplashDestination: ResolveSplashDestinationUseCase(repository),
+    );
   }
 }

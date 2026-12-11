@@ -1,38 +1,46 @@
-import '../../domain/entities/auth_user.dart';
+import 'package:malaeb/features/auth/domain/entities/auth_user_entity.dart';
 
-/// Data model for serialization between auth data sources and [AuthUser].
 class AuthUserModel {
+  final String token;
+  final String id;
+  final String name;
+  final String phone;
+
   const AuthUserModel({
+    required this.token,
     required this.id,
-    required this.fullName,
-    required this.phoneNumber,
-    required this.password,
+    required this.name,
+    required this.phone,
   });
 
-  final String id;
-  final String fullName;
-  final String phoneNumber;
-  final String password;
+  factory AuthUserModel.fromJson(Map<String, dynamic> json) {
+    final user = json['user'] as Map<String, dynamic>;
 
-  factory AuthUserModel.fromMap(Map<String, dynamic> map) {
     return AuthUserModel(
-      id: map['id'] as String? ?? '',
-      fullName: map['fullName'] as String? ?? '',
-      phoneNumber: map['phoneNumber'] as String? ?? '',
-      password: map['password'] as String? ?? '',
+      token: json['token'] as String,
+      id: user['id'] as String,
+      name: user['name'] as String,
+      phone: user['phone'] as String,
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toJson() {
     return {
-      'id': id,
-      'fullName': fullName,
-      'phoneNumber': phoneNumber,
-      'password': password,
+      'token': token,
+      'user': {'id': id, 'name': name, 'phone': phone},
     };
   }
 
-  AuthUser toEntity() {
-    return AuthUser(id: id, fullName: fullName, phoneNumber: phoneNumber);
+  factory AuthUserModel.fromEntity(AuthUserEntity entity) {
+    return AuthUserModel(
+      token: '',
+      id: entity.id,
+      name: entity.fullName,
+      phone: entity.phoneNumber,
+    );
+  }
+
+  AuthUserEntity toEntity() {
+    return AuthUserEntity(id: id, fullName: name, phoneNumber: phone);
   }
 }

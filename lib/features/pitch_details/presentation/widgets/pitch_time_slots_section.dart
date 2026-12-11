@@ -20,11 +20,7 @@ class PitchTimeSlotsSection extends StatelessWidget {
   final int selectedSlotIndex;
   final ValueChanged<int> onSlotSelected;
 
-  Widget _buildSlotTile(
-    AppLocalizations l10n,
-    PitchTimeSlot slot,
-    int index,
-  ) {
+  Widget _buildSlotTile(AppLocalizations l10n, PitchTimeSlot slot, int index) {
     final isSelected = index == selectedSlotIndex && !slot.isBooked;
     final bgColor = slot.isBooked
         ? AppColors.bookedSlotFill
@@ -45,7 +41,9 @@ class PitchTimeSlotsSection extends StatelessWidget {
         onTap: slot.isBooked ? null : () => onSlotSelected(index),
         borderRadius: BorderRadius.circular(AppDimensions.radiusSm.r),
         child: Container(
-          constraints: BoxConstraints(minHeight: AppDimensions.timeSlotHeight.h),
+          constraints: BoxConstraints(
+            minHeight: AppDimensions.timeSlotHeight.h,
+          ),
           padding: EdgeInsets.symmetric(
             horizontal: AppDimensions.spaceXs.w,
             vertical: AppDimensions.spaceSm.h,

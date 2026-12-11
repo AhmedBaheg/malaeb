@@ -51,10 +51,7 @@ class ProfileUpcomingBookingCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          booking.venueName,
-                          style: AppTextStyles.cardTitle,
-                        ),
+                        Text(booking.venueName, style: AppTextStyles.cardTitle),
                         Text(
                           booking.scheduleLabel,
                           style: AppTextStyles.bodyMedium,

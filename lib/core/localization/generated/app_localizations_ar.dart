@@ -237,5 +237,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSignedOutInfo => 'تم تسجيل الخروج بنجاح.';
 
   @override
+  String get splashTagline => 'احجز ملاعب كرة القدم';
+
+  @override
   String get routeNotImplemented => 'ستتوفر هذه الشاشة قريبًا.';
 }

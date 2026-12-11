@@ -20,6 +20,20 @@ abstract final class AppTextStyles {
     color: AppColors.textDark,
   );
 
+  static TextStyle get splashTitle => GoogleFonts.barlowCondensed(
+    fontSize: 44.sp,
+    fontWeight: FontWeight.w700,
+    height: 1.0,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle get splashTagline => GoogleFonts.lexend(
+    fontSize: 13.sp,
+    fontWeight: FontWeight.w400,
+    height: 1.3,
+    color: AppColors.textSecondary,
+  );
+
   static TextStyle get displayHeadline => GoogleFonts.barlowCondensed(
     fontSize: 32.sp,
     fontWeight: FontWeight.w700,

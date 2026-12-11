@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 abstract final class AppColors {
   static const Color primary = Color(0xFF932C17);
   static const Color badgeGreen = Color(0xFF006D30);
+  static const Color splashProgress = Color(0xFFC83E21);
+  static const Color splashTrack = Color(0x55FFFFFF);
   static const Color background = Color(0xFF3B2D2B);
   static const Color lightBackground = Color(0xFFFFF8F6);
 

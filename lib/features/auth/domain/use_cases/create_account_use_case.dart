@@ -1,18 +1,20 @@
-import '../entities/auth_user.dart';
-import '../repositories/auth_repository.dart';
+import 'package:injectable/injectable.dart';
+import 'package:malaeb/core/result/result.dart';
+import 'package:malaeb/features/auth/domain/entities/auth_user_entity.dart';
+import 'package:malaeb/features/auth/domain/repo/auth_repo.dart';
 
-/// Registers a new player account and returns the authenticated user.
+@lazySingleton
 class CreateAccountUseCase {
-  const CreateAccountUseCase(this._repository);
+  final AuthRepo _authRepo;
 
-  final AuthRepository _repository;
+  CreateAccountUseCase({required this._authRepo});
 
-  Future<AuthUser> call({
+  Future<Result<AuthUserEntity>> call({
     required String fullName,
     required String phoneNumber,
     required String password,
   }) {
-    return _repository.createAccount(
+    return _authRepo.createAccount(
       fullName: fullName,
       phoneNumber: phoneNumber,
       password: password,

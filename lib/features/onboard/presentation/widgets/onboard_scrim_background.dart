@@ -16,4 +16,3 @@ class OnboardScrimBackground extends StatelessWidget {
     );
   }
 }
-
