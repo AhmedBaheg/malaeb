@@ -201,6 +201,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pitchDetailsBookPitch => 'Book Pitch';
 
   @override
+  String get bookingConfirmedTitle => 'BOOKING CONFIRMED';
+
+  @override
+  String get bookingConfirmedSubtitle =>
+      'Your booking is confirmed. This pitch is now reserved for your selected time.';
+
+  @override
+  String get bookingSummaryLabel => 'BOOKING SUMMARY';
+
+  @override
+  String get bookingIdLabel => 'BOOKING ID';
+
+  @override
+  String get bookingAmountDueLabel => 'AMOUNT DUE';
+
+  @override
+  String get bookingPaymentLabel => 'PAYMENT';
+
+  @override
+  String get bookingCashAtVenue => 'Cash at venue';
+
+  @override
+  String bookingConfirmedAmount(int amount) {
+    return '$amount EGP';
+  }
+
+  @override
+  String get bookingBackToHome => 'BACK TO HOME';
+
+  @override
+  String get bookingSavedFootnote => 'Your booking is saved in My Bookings.';
+
+  @override
   String get chatActiveNow => 'Active now';
 
   @override

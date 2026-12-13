@@ -201,6 +201,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pitchDetailsBookPitch => 'احجز الملعب';
 
   @override
+  String get bookingConfirmedTitle => 'تم تأكيد الحجز';
+
+  @override
+  String get bookingConfirmedSubtitle =>
+      'تم تأكيد حجزك. هذا الملعب محجوز الآن في الوقت الذي اخترته.';
+
+  @override
+  String get bookingSummaryLabel => 'ملخص الحجز';
+
+  @override
+  String get bookingIdLabel => 'رقم الحجز';
+
+  @override
+  String get bookingAmountDueLabel => 'المبلغ المستحق';
+
+  @override
+  String get bookingPaymentLabel => 'الدفع';
+
+  @override
+  String get bookingCashAtVenue => 'نقدًا في الملعب';
+
+  @override
+  String bookingConfirmedAmount(int amount) {
+    return '$amount ج.م';
+  }
+
+  @override
+  String get bookingBackToHome => 'العودة للرئيسية';
+
+  @override
+  String get bookingSavedFootnote => 'تم حفظ حجزك في حجوزاتي.';
+
+  @override
   String get chatActiveNow => 'نشط الآن';
 
   @override

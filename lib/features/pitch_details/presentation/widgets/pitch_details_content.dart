@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:malaeb/core/localization/generated/app_localizations.dart';
-import 'package:malaeb/core/routing/routes.dart';
+import 'package:malaeb/core/theme/app_colors.dart';
+import 'package:malaeb/core/widgets/app_snack_bar.dart';
 import 'package:malaeb/features/pitch_details/domain/entities/pitch_entity.dart';
 import 'package:malaeb/features/pitch_details/domain/entities/pitch_schedule_entity.dart';
 import 'package:malaeb/features/pitch_details/domain/entities/pitch_slot_entity.dart';
+import 'package:malaeb/features/pitch_details/presentation/manager/booking/book_pitch_bloc.dart';
+import 'package:malaeb/features/pitch_details/presentation/widgets/booking_confirmation_dialog.dart';
 import 'package:malaeb/features/pitch_details/presentation/widgets/pitch_details_content_layout.dart';
 
 class PitchDetailsContent extends StatefulWidget {
@@ -100,22 +103,57 @@ class _PitchDetailsContentState extends State<PitchDetailsContent> {
         ? l10n.homeOutdoorTag
         : l10n.homeIndoorTag;
 
-    return PitchDetailsContentLayout(
-      pitch: pitch,
-      categoryLabel: categoryLabel,
-      selectedPhotoIndex: _selectedPhotoIndex,
-      selectedDateIndex: _selectedDateIndex,
-      selectedSlotIndex: _selectedSlotIndex,
-      selectedSchedule: _selectedSchedule,
-      selectedDateTimeLabel: _formatSelectedDateTime(context),
-      pricePerHour: pricePerHour,
-      paymentMethod: _capitalize(pitch.paymentMethod),
-      onPhotoSelected: _selectPhoto,
-      onDateSelected: _selectDate,
-      onSlotSelected: _selectSlot,
-      onBookTap: _selectedSlot == null || _isBooked(_selectedSlot!)
-          ? null
-          : () => context.push(AppRoutes.bookingCheckout),
+    return BlocConsumer<BookPitchBloc, BookPitchState>(
+      listenWhen: (previous, current) =>
+          current is BookPitchSuccessState || current is BookPitchFailureState,
+      listener: (context, state) {
+        if (state is BookPitchSuccessState) {
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            barrierColor: AppColors.dialogBarrier,
+            builder: (_) => BookingConfirmationDialog(
+              booking: state.bookingEntity,
+            ),
+          );
+          return;
+        }
+        if (state is BookPitchFailureState) {
+          AppSnackBar.showError(context, state.errorMessage);
+        }
+      },
+      builder: (context, bookState) {
+        final isBooking = bookState is BookPitchLoadingState;
+        final slot = _selectedSlot;
+        final schedule = _selectedSchedule;
+        final canBook = !isBooking && slot != null && !_isBooked(slot);
+
+        return PitchDetailsContentLayout(
+          pitch: pitch,
+          categoryLabel: categoryLabel,
+          selectedPhotoIndex: _selectedPhotoIndex,
+          selectedDateIndex: _selectedDateIndex,
+          selectedSlotIndex: _selectedSlotIndex,
+          selectedSchedule: schedule,
+          selectedDateTimeLabel: _formatSelectedDateTime(context),
+          pricePerHour: pricePerHour,
+          paymentMethod: _capitalize(pitch.paymentMethod),
+          isBooking: isBooking,
+          onPhotoSelected: _selectPhoto,
+          onDateSelected: _selectDate,
+          onSlotSelected: _selectSlot,
+          onBookTap: canBook
+              ? () => context.read<BookPitchBloc>().add(
+                    BookingPitchEvent(
+                      pitchId: pitch.id,
+                      date: schedule!.date,
+                      slotTime: slot.time,
+                      paymentMethod: pitch.paymentMethod,
+                    ),
+                  )
+              : null,
+        );
+      },
     );
   }
 }

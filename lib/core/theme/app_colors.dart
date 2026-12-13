@@ -29,6 +29,10 @@ abstract final class AppColors {
   static const Color bookedSlotFill = Color(0xFFFAE3DF);
   static const Color paymentCardFill = Color(0xFFFFF0EE);
   static const Color cashIconMint = Color(0xFF92F5A4);
+  static const Color successCircle = Color(0xFFE0F7E6);
+  static const Color textSubtle = Color(0xFF877066);
+  static const Color dialogBarrier = Color(0x801A1412);
+  static const Color dialogShadow = Color(0x421A0A06);
 
   static const Color glassFill = Color(0x26FFFFFF);
   static const Color glassBorder = Color(0x4DFFFFFF);

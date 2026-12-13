@@ -14,12 +14,14 @@ class PitchBookingBottomBar extends StatelessWidget {
     required this.selectedDateTimeLabel,
     required this.pricePerHour,
     required this.paymentMethod,
+    required this.isBooking,
     required this.onBookTap,
   });
 
   final String selectedDateTimeLabel;
   final int pricePerHour;
   final String paymentMethod;
+  final bool isBooking;
   final VoidCallback? onBookTap;
 
   @override
@@ -64,9 +66,11 @@ class PitchBookingBottomBar extends StatelessWidget {
             ),
             SizedBox(width: AppDimensions.spaceSm.w),
             ElevatedButton(
-              onPressed: onBookTap,
+              onPressed: isBooking ? null : onBookTap,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
+                disabledBackgroundColor:
+                    isBooking ? AppColors.primary : null,
                 foregroundColor: AppColors.textPrimary,
                 elevation: 0,
                 minimumSize: Size(0, AppDimensions.bookingCtaHeight.h),
@@ -77,19 +81,31 @@ class PitchBookingBottomBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd.r),
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(
-                    AppAssets.cashPaymentIcon,
-                    width: AppDimensions.buttonIconSize.r,
-                    height: AppDimensions.buttonIconSize.r,
-                    color: AppColors.textPrimary,
-                  ),
-                  SizedBox(width: AppDimensions.spaceXs.w),
-                  Text(l10n.pitchDetailsBookPitch, style: AppTextStyles.button),
-                ],
-              ),
+              child: isBooking
+                  ? SizedBox(
+                      width: AppDimensions.buttonIconSize.r,
+                      height: AppDimensions.buttonIconSize.r,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.textPrimary,
+                      ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          AppAssets.cashPaymentIcon,
+                          width: AppDimensions.buttonIconSize.r,
+                          height: AppDimensions.buttonIconSize.r,
+                          color: AppColors.textPrimary,
+                        ),
+                        SizedBox(width: AppDimensions.spaceXs.w),
+                        Text(
+                          l10n.pitchDetailsBookPitch,
+                          style: AppTextStyles.button,
+                        ),
+                      ],
+                    ),
             ),
           ],
         ),

@@ -25,5 +25,6 @@ abstract final class AppAssets {
   static const String pitchOutdoor2 = 'assets/images/pitch_outdoor_2.png';
   static const String splashBackground = 'assets/images/splash_background.jpg';
   static const String checkCircleIcon = 'assets/images/check_circle_icon.png';
+  static const String bookingSuccessCheck = 'assets/icons/booking_success_check.svg';
   static const String cashPaymentIcon = 'assets/images/cash_payment_icon.png';
 }

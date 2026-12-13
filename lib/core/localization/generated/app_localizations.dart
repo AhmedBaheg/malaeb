@@ -440,6 +440,66 @@ abstract class AppLocalizations {
   /// **'Book Pitch'**
   String get pitchDetailsBookPitch;
 
+  /// No description provided for @bookingConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BOOKING CONFIRMED'**
+  String get bookingConfirmedTitle;
+
+  /// No description provided for @bookingConfirmedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking is confirmed. This pitch is now reserved for your selected time.'**
+  String get bookingConfirmedSubtitle;
+
+  /// No description provided for @bookingSummaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BOOKING SUMMARY'**
+  String get bookingSummaryLabel;
+
+  /// No description provided for @bookingIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BOOKING ID'**
+  String get bookingIdLabel;
+
+  /// No description provided for @bookingAmountDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AMOUNT DUE'**
+  String get bookingAmountDueLabel;
+
+  /// No description provided for @bookingPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PAYMENT'**
+  String get bookingPaymentLabel;
+
+  /// No description provided for @bookingCashAtVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at venue'**
+  String get bookingCashAtVenue;
+
+  /// No description provided for @bookingConfirmedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} EGP'**
+  String bookingConfirmedAmount(int amount);
+
+  /// No description provided for @bookingBackToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'BACK TO HOME'**
+  String get bookingBackToHome;
+
+  /// No description provided for @bookingSavedFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking is saved in My Bookings.'**
+  String get bookingSavedFootnote;
+
   /// No description provided for @chatActiveNow.
   ///
   /// In en, this message translates to:

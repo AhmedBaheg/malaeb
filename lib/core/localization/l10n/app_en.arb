@@ -134,6 +134,23 @@
     }
   },
   "pitchDetailsBookPitch": "Book Pitch",
+  "bookingConfirmedTitle": "BOOKING CONFIRMED",
+  "bookingConfirmedSubtitle": "Your booking is confirmed. This pitch is now reserved for your selected time.",
+  "bookingSummaryLabel": "BOOKING SUMMARY",
+  "bookingIdLabel": "BOOKING ID",
+  "bookingAmountDueLabel": "AMOUNT DUE",
+  "bookingPaymentLabel": "PAYMENT",
+  "bookingCashAtVenue": "Cash at venue",
+  "bookingConfirmedAmount": "{amount} EGP",
+  "@bookingConfirmedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingBackToHome": "BACK TO HOME",
+  "bookingSavedFootnote": "Your booking is saved in My Bookings.",
   "chatActiveNow": "Active now",
   "chatMessageHint": "Message {name}...",
   "@chatMessageHint": {

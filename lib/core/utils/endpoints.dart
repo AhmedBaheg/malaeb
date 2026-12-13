@@ -9,6 +9,7 @@ class Endpoints {
 
   static const String offersEndpoint = '/offers';
   static const String pitchesEndpoint = '/pitches';
+  static const String bookingsEndpoint = '/bookings';
 
   static String pitchDetailsEndpoint(String pitchId) =>
       '$pitchesEndpoint/$pitchId';

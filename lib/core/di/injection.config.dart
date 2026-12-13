@@ -67,8 +67,12 @@ import 'package:malaeb/features/pitch_details/data/repo/pitch_repo_impl.dart'
     as _i134;
 import 'package:malaeb/features/pitch_details/domain/repo/pitch_repo.dart'
     as _i913;
+import 'package:malaeb/features/pitch_details/domain/use_cases/book_pitch_use_case.dart'
+    as _i211;
 import 'package:malaeb/features/pitch_details/domain/use_cases/get_pitch_details_use_case.dart'
     as _i234;
+import 'package:malaeb/features/pitch_details/presentation/manager/booking/book_pitch_bloc.dart'
+    as _i819;
 import 'package:malaeb/features/pitch_details/presentation/manager/pitch_bloc.dart'
     as _i111;
 import 'package:malaeb/features/splash/data/data_sources/local/splash_local_data_source.dart'
@@ -186,6 +190,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1.GetPitchesUseCase>(
       () => _i1.GetPitchesUseCase(homeRepo: gh<_i999.HomeRepo>()),
     );
+    gh.lazySingleton<_i211.BookPitchUseCase>(
+      () => _i211.BookPitchUseCase(pitchRepo: gh<_i913.PitchRepo>()),
+    );
     gh.lazySingleton<_i234.GetPitchDetailsUseCase>(
       () => _i234.GetPitchDetailsUseCase(pitchRepo: gh<_i913.PitchRepo>()),
     );
@@ -200,6 +207,9 @@ extension GetItInjectableX on _i174.GetIt {
         createAccountUseCase: gh<_i209.CreateAccountUseCase>(),
         signOutUseCase: gh<_i337.SignOutUseCase>(),
       ),
+    );
+    gh.factory<_i819.BookPitchBloc>(
+      () => _i819.BookPitchBloc(bookPitchUseCase: gh<_i211.BookPitchUseCase>()),
     );
     gh.factory<_i111.PitchBloc>(
       () => _i111.PitchBloc(

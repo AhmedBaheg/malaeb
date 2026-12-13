@@ -229,4 +229,74 @@ abstract final class AppTextStyles {
     height: 16 / 12,
     color: AppColors.textMuted,
   );
+
+  static TextStyle get bookingDialogTitle => GoogleFonts.barlowCondensed(
+    fontSize: 25.sp,
+    fontWeight: FontWeight.w700,
+    height: 34 / 25,
+    color: AppColors.textDark,
+  );
+
+  static TextStyle get bookingDialogSubtitle => GoogleFonts.lexend(
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w400,
+    height: 18 / 12,
+    color: AppColors.textMuted,
+  );
+
+  static TextStyle get bookingSummaryLabel => GoogleFonts.lexend(
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w700,
+    height: 18 / 10,
+    color: AppColors.primary,
+  );
+
+  static TextStyle get bookingVenueName => GoogleFonts.lexend(
+    fontSize: 17.sp,
+    fontWeight: FontWeight.w700,
+    height: 23 / 17,
+    color: AppColors.textDark,
+  );
+
+  static TextStyle get bookingDateTime => GoogleFonts.lexend(
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w500,
+    height: 21 / 12,
+    color: AppColors.textMuted,
+  );
+
+  static TextStyle get bookingMetaLabel => GoogleFonts.lexend(
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w600,
+    height: 18 / 10,
+    color: AppColors.textSubtle,
+  );
+
+  static TextStyle get bookingMetaValue => GoogleFonts.lexend(
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w600,
+    height: 22 / 12,
+    color: AppColors.textDark,
+  );
+
+  static TextStyle get bookingAmountValue => GoogleFonts.lexend(
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w700,
+    height: 24 / 16,
+    color: AppColors.primary,
+  );
+
+  static TextStyle get bookingPaymentValue => GoogleFonts.lexend(
+    fontSize: 13.sp,
+    fontWeight: FontWeight.w600,
+    height: 22 / 13,
+    color: AppColors.textDark,
+  );
+
+  static TextStyle get bookingFootnote => GoogleFonts.lexend(
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w500,
+    height: 18 / 10,
+    color: AppColors.textSubtle,
+  );
 }

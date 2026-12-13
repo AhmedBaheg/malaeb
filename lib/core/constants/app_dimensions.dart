@@ -89,4 +89,13 @@ abstract final class AppDimensions {
   static const double offerIndicatorActiveWidth = 20.0;
   static const double offerIndicatorSize = 6.0;
   static const double offerIndicatorSpacing = 3.0;
+
+  static const double dialogHorizontalInset = 24.0;
+  static const double dialogPadding = 22.0;
+  static const double dialogRadius = 26.0;
+  static const double dialogShadowBlur = 30.0;
+  static const double dialogShadowOffsetY = 14.0;
+  static const double successBadgeSize = 54.0;
+  static const double successCheckWidth = 25.0;
+  static const double successCheckHeight = 20.0;
 }

@@ -22,6 +22,7 @@ class PitchDetailsContentLayout extends StatelessWidget {
     required this.selectedDateTimeLabel,
     required this.pricePerHour,
     required this.paymentMethod,
+    required this.isBooking,
     required this.onPhotoSelected,
     required this.onDateSelected,
     required this.onSlotSelected,
@@ -37,6 +38,7 @@ class PitchDetailsContentLayout extends StatelessWidget {
   final String selectedDateTimeLabel;
   final int pricePerHour;
   final String paymentMethod;
+  final bool isBooking;
   final ValueChanged<int> onPhotoSelected;
   final ValueChanged<int> onDateSelected;
   final ValueChanged<int> onSlotSelected;
@@ -73,6 +75,7 @@ class PitchDetailsContentLayout extends StatelessWidget {
               selectedDateTimeLabel: selectedDateTimeLabel,
               pricePerHour: pricePerHour,
               paymentMethod: paymentMethod,
+              isBooking: isBooking,
               onBookTap: onBookTap,
             ),
           ],
