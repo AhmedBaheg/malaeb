@@ -59,6 +59,7 @@ abstract final class AppDimensions {
   static const double pitchDetailsHeroHeight = 210.0;
   static const double pitchThumbnailHeight = 68.0;
   static const double dateOptionHeight = 64.0;
+  static const double dateOptionScrollWidth = 82.0;
   static const double timeSlotHeight = 44.0;
   static const double cashBadgeSize = 44.0;
   static const double bookingCtaHeight = 48.0;
@@ -80,4 +81,12 @@ abstract final class AppDimensions {
   static const double splashProgressWidth = 112.0;
   static const double splashProgressHeight = 4.0;
   static const double splashBrandToProgressGap = 56.0;
+  static const double offerBannerHeight = 236.0;
+  static const double offerLoadingHeight = 165.0;
+  static const double offerShadowBlur = 14.0;
+  static const double offerShadowOffsetY = 6.0;
+  static const double offerTextGap = 6.0;
+  static const double offerIndicatorActiveWidth = 20.0;
+  static const double offerIndicatorSize = 6.0;
+  static const double offerIndicatorSpacing = 3.0;
 }

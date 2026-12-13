@@ -1,6 +1,7 @@
-import '../entities/splash_destination.dart';
+import 'package:malaeb/core/result/result.dart';
+import 'package:malaeb/features/splash/domain/entities/splash_destination.dart';
 
-/// Repository contract for resolving the initial destination at app startup.
-abstract interface class SplashRepository {
-  Future<SplashDestination> resolveDestination();
+/// Repository contract resolving the initial route after splash checks.
+abstract class SplashRepository {
+  Future<Result<SplashDestination>> resolveDestination();
 }

@@ -1,4 +1,4 @@
-import '../../domain/entities/onboard_destination.dart';
+import 'package:malaeb/features/onboard/domain/entities/onboard_destination.dart';
 
 /// Base state for [OnboardBloc].
 sealed class OnboardState {

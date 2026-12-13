@@ -10,4 +10,10 @@ abstract class RegisterModule {
 
   @lazySingleton
   ApiService get apiService => ApiService(baseUrl: Endpoints.baseUrl);
+
+  @Named('homeDelay')
+  Duration get homeDelay => const Duration(seconds: 2);
+
+  @Named('splashDelay')
+  Duration get splashDelay => const Duration(seconds: 3);
 }

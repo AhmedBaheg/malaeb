@@ -1,2 +1,11 @@
-/// Pitch environment category used for filtering on the home screen.
-enum PitchCategory { outdoor, indoor }
+enum PitchCategory {
+  outdoor,
+  indoor;
+
+  static PitchCategory fromJson(String? value) {
+    return PitchCategory.values.firstWhere(
+      (category) => category.name == value,
+      orElse: () => PitchCategory.outdoor,
+    );
+  }
+}

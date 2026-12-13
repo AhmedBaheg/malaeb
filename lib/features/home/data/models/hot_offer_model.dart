@@ -1,53 +1,63 @@
-import '../../domain/entities/hot_offer.dart';
+import 'package:malaeb/features/home/domain/entities/hot_offer_entity.dart';
 
-/// Data model for [HotOffer] supporting map serialization.
 class HotOfferModel {
   const HotOfferModel({
     required this.id,
-    required this.badgeTag,
+    required this.badge,
     required this.title,
     required this.subtitle,
-    required this.discountLabel,
-    required this.paymentNote,
+    required this.discountPercent,
+    required this.paymentMethod,
   });
 
   final String id;
-  final String badgeTag;
+  final String badge;
   final String title;
   final String subtitle;
-  final String discountLabel;
-  final String paymentNote;
+  final int discountPercent;
+  final String paymentMethod;
 
-  factory HotOfferModel.fromMap(Map<String, dynamic> map) {
+  factory HotOfferModel.fromJson(Map<String, dynamic> json) {
     return HotOfferModel(
-      id: map['id'] as String? ?? '',
-      badgeTag: map['badgeTag'] as String? ?? '',
-      title: map['title'] as String? ?? '',
-      subtitle: map['subtitle'] as String? ?? '',
-      discountLabel: map['discountLabel'] as String? ?? '',
-      paymentNote: map['paymentNote'] as String? ?? '',
+      id: json['id'] as String? ?? '',
+      badge: json['badge'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      subtitle: json['subtitle'] as String? ?? '',
+      discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
+      paymentMethod: json['paymentMethod'] as String? ?? '',
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'badgeTag': badgeTag,
+      'badge': badge,
       'title': title,
       'subtitle': subtitle,
-      'discountLabel': discountLabel,
-      'paymentNote': paymentNote,
+      'discountPercent': discountPercent,
+      'paymentMethod': paymentMethod,
     };
   }
 
-  HotOffer toEntity() {
-    return HotOffer(
+  factory HotOfferModel.fromEntity(HotOfferEntity entity) {
+    return HotOfferModel(
+      id: entity.id,
+      badge: entity.badge,
+      title: entity.title,
+      subtitle: entity.subtitle,
+      discountPercent: entity.discountPercent,
+      paymentMethod: entity.paymentMethod,
+    );
+  }
+
+  HotOfferEntity toEntity() {
+    return HotOfferEntity(
       id: id,
-      badgeTag: badgeTag,
+      badge: badge,
       title: title,
       subtitle: subtitle,
-      discountLabel: discountLabel,
-      paymentNote: paymentNote,
+      discountPercent: discountPercent,
+      paymentMethod: paymentMethod,
     );
   }
 }

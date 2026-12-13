@@ -5,7 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
-/// Shimmer skeleton placeholder rendered while [HomeLoading] is active.
+/// Shimmer skeleton placeholder rendered while [HomeLoadingState] is active.
 class HomeLoadingShimmer extends StatelessWidget {
   const HomeLoadingShimmer({super.key});
 

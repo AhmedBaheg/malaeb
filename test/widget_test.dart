@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:malaeb/core/di/injection.config.dart';
 import 'package:malaeb/core/result/result.dart';
 import 'package:malaeb/core/routing/app_router.dart';
 import 'package:malaeb/core/routing/routes.dart';
 import 'package:malaeb/core/utils/validation.dart';
+import 'package:malaeb/features/auth/data/data_sources/local/auth_local_data_source.dart';
 import 'package:malaeb/features/auth/domain/entities/auth_user_entity.dart';
 import 'package:malaeb/features/auth/domain/repo/auth_repo.dart';
 import 'package:malaeb/features/auth/domain/use_cases/create_account_use_case.dart';
@@ -20,15 +23,33 @@ import 'package:malaeb/features/chat/domain/use_cases/send_chat_message_use_case
 import 'package:malaeb/features/chat/presentation/manager/chat_bloc.dart';
 import 'package:malaeb/features/chat/presentation/manager/chat_event.dart';
 import 'package:malaeb/features/chat/presentation/manager/chat_state.dart';
-import 'package:malaeb/features/home/data/data_sources/local/mock_home_local_data_source.dart';
-import 'package:malaeb/features/home/data/repositories/home_repository_impl.dart';
+import 'package:malaeb/core/assets/app_assets.dart';
+import 'package:malaeb/core/utils/endpoints.dart';
+import 'package:malaeb/features/home/data/data_sources/remote/api_home_remote_data_source.dart';
+import 'package:malaeb/features/home/data/models/category_pitches_model.dart';
+import 'package:malaeb/features/home/data/models/hot_offer_model.dart';
+import 'package:malaeb/features/home/data/models/pitch_model.dart';
+import 'package:malaeb/features/home/data/repo/home_repo_impl.dart';
 import 'package:malaeb/features/home/domain/entities/pitch_category.dart';
-import 'package:malaeb/features/home/domain/use_cases/get_home_data_use_case.dart';
-import 'package:malaeb/features/home/presentation/manager/home_bloc.dart';
-import 'package:malaeb/features/home/presentation/manager/home_event.dart';
+import 'package:malaeb/features/home/domain/use_cases/get_feature_offer_use_case.dart';
+import 'package:malaeb/features/home/domain/use_cases/get_pitches_use_case.dart';
+import 'package:malaeb/features/home/presentation/manager/home_bloc/home_bloc.dart';
+import 'package:malaeb/features/home/presentation/manager/home_bloc/home_event.dart';
+import 'package:malaeb/features/home/presentation/manager/home_bloc/home_state.dart';
 import 'package:malaeb/features/home/presentation/manager/home_nav_cubit.dart';
-import 'package:malaeb/features/home/presentation/manager/home_state.dart';
+import 'package:malaeb/features/home/presentation/manager/hot_offer_bloc/hot_offer_bloc.dart';
+import 'package:malaeb/features/home/presentation/manager/hot_offer_bloc/hot_offer_event.dart';
+import 'package:malaeb/features/home/presentation/manager/hot_offer_bloc/hot_offer_state.dart';
 import 'package:malaeb/features/home/presentation/widgets/home_loading_shimmer.dart';
+import 'package:malaeb/features/home/presentation/widgets/hot_offer_card.dart';
+import 'package:malaeb/features/pitch_details/data/data_sources/remote/api_pitch_remote_data_source.dart';
+import 'package:malaeb/features/pitch_details/data/models/pitch_model.dart' as details;
+import 'package:malaeb/features/pitch_details/data/models/pitch_location_model.dart' as details_loc;
+import 'package:malaeb/features/pitch_details/data/models/pitch_schedule_model.dart' as details_sched;
+import 'package:malaeb/features/pitch_details/data/models/pitch_slot_model.dart' as details_slot;
+import 'package:malaeb/features/pitch_details/data/repo/pitch_repo_impl.dart';
+import 'package:malaeb/features/pitch_details/domain/use_cases/get_pitch_details_use_case.dart';
+import 'package:malaeb/features/pitch_details/presentation/manager/pitch_bloc.dart';
 import 'package:malaeb/features/onboard/data/data_sources/local/onboard_local_data_source.dart';
 import 'package:malaeb/features/onboard/data/repositories/onboard_repository_impl.dart';
 import 'package:malaeb/features/onboard/domain/entities/onboard_destination.dart';
@@ -36,20 +57,15 @@ import 'package:malaeb/features/onboard/domain/use_cases/complete_onboard_use_ca
 import 'package:malaeb/features/onboard/presentation/manager/onboard_bloc.dart';
 import 'package:malaeb/features/onboard/presentation/manager/onboard_event.dart';
 import 'package:malaeb/features/onboard/presentation/manager/onboard_state.dart';
-import 'package:malaeb/features/pitch_details/data/data_sources/local/mock_pitch_details_local_data_source.dart';
-import 'package:malaeb/features/pitch_details/data/repositories/pitch_details_repository_impl.dart';
-import 'package:malaeb/features/pitch_details/domain/use_cases/get_pitch_details_use_case.dart';
-import 'package:malaeb/features/pitch_details/presentation/manager/pitch_details_bloc.dart';
-import 'package:malaeb/features/pitch_details/presentation/manager/pitch_details_event.dart';
-import 'package:malaeb/features/pitch_details/presentation/manager/pitch_details_state.dart';
-import 'package:malaeb/features/pitch_details/presentation/widgets/pitch_details_loading_shimmer.dart';
 import 'package:malaeb/features/profile/data/data_sources/local/mock_profile_local_data_source.dart';
 import 'package:malaeb/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:malaeb/features/profile/domain/use_cases/get_player_profile_use_case.dart';
 import 'package:malaeb/features/profile/presentation/manager/profile_bloc.dart';
 import 'package:malaeb/features/profile/presentation/manager/profile_event.dart';
 import 'package:malaeb/features/profile/presentation/manager/profile_state.dart';
-import 'package:malaeb/features/splash/data/data_sources/local/mock_splash_local_data_source.dart';
+import 'package:malaeb/features/splash/data/data_sources/local/splash_local_data_source.dart';
+import 'package:malaeb/features/splash/data/data_sources/local/splash_local_data_source_impl.dart';
+import 'package:malaeb/features/splash/data/models/splash_session_model.dart';
 import 'package:malaeb/features/splash/data/repositories/splash_repository_impl.dart';
 import 'package:malaeb/features/splash/domain/entities/splash_destination.dart';
 import 'package:malaeb/features/splash/domain/use_cases/resolve_splash_destination_use_case.dart';
@@ -58,8 +74,121 @@ import 'package:malaeb/features/splash/presentation/manager/splash_event.dart';
 import 'package:malaeb/features/splash/presentation/manager/splash_state.dart';
 import 'package:malaeb/main.dart';
 
-import '../lib/di/injection.dart';
+import 'package:malaeb/core/di/injection.dart';
 
+class _FakeHomeRemoteDataSource implements ApiHomeRemoteDataSource {
+  _FakeHomeRemoteDataSource({
+    this.shouldFailOffers = false,
+    this.shouldFailPitches = false,
+    this.emptyPitches = false,
+    this.delay = Duration.zero,
+  });
+
+  final bool shouldFailOffers;
+  final bool shouldFailPitches;
+  final bool emptyPitches;
+  final Duration delay;
+
+  @override
+  Future<List<HotOfferModel>> getFeaturedOffers() async {
+    if (shouldFailOffers) {
+      throw Exception('Unable to load offers.');
+    }
+    return const [
+      HotOfferModel(
+        id: 'offer_1',
+        badge: 'NIGHT KICKOFF DEAL',
+        title: '20% Off Night Slots',
+        subtitle: 'Valid on all Maadi & Nasr City pitches',
+        discountPercent: 20,
+        paymentMethod: 'Pay cash at venue',
+      ),
+      HotOfferModel(
+        id: 'offer_2',
+        badge: 'MORNING SPECIAL',
+        title: '15% Off Morning Games',
+        subtitle: 'Valid before 12 PM',
+        discountPercent: 15,
+        paymentMethod: 'Pay cash at venue',
+      ),
+    ];
+  }
+
+  @override
+  Future<CategoryPitchesModel> getPitches({
+    required PitchCategory category,
+  }) async {
+    if (delay > Duration.zero) {
+      await Future<void>.delayed(delay);
+    }
+    if (shouldFailPitches) {
+      throw Exception('Unable to load pitches.');
+    }
+    if (emptyPitches) {
+      return CategoryPitchesModel(
+        category: category,
+        count: 0,
+        pitches: const [],
+      );
+    }
+    if (category == PitchCategory.indoor) {
+      return const CategoryPitchesModel(
+        category: PitchCategory.indoor,
+        count: 1,
+        pitches: [
+          PitchModel(
+            id: 'pitch_3',
+            venueId: 'venue_3',
+            name: 'Nasr City Dome Arena',
+            category: PitchCategory.indoor,
+            size: '5v5',
+            location: 'Nasr City',
+            distanceKm: 6.2,
+            pricePerHour: 500,
+            currency: 'EGP',
+            nextFreeSlot: 'Tue, Dec 8 • 8:00 PM',
+            paymentMethod: 'Cash',
+            coverPhoto: AppAssets.pitchOutdoor2,
+          ),
+        ],
+      );
+    }
+    return const CategoryPitchesModel(
+      category: PitchCategory.outdoor,
+      count: 2,
+      pitches: [
+        PitchModel(
+          id: 'pitch_1',
+          venueId: 'venue_1',
+          name: 'Maadi Turf Arena',
+          category: PitchCategory.outdoor,
+          size: '5v5',
+          location: 'Degla, Maadi',
+          distanceKm: 2.4,
+          pricePerHour: 450,
+          currency: 'EGP',
+          nextFreeSlot: 'Tue, Dec 8 • 7:00 PM',
+          paymentMethod: 'Cash',
+          coverPhoto: AppAssets.pitchOutdoor1,
+        ),
+        PitchModel(
+          id: 'pitch_2',
+          venueId: 'venue_2',
+          name: 'Zamalek Youth Stadium',
+          category: PitchCategory.outdoor,
+          size: '7v7',
+          location: 'Gezira Island',
+          distanceKm: 5.1,
+          pricePerHour: 600,
+          currency: 'EGP',
+          nextFreeSlot: 'Wed, Dec 9 • 9:00 PM',
+          paymentMethod: 'Cash',
+          coverPhoto: AppAssets.pitchOutdoor2,
+        ),
+      ],
+    );
+  }
+}
 
 class _FakeAuthRepo implements AuthRepo {
   _FakeAuthRepo({
@@ -135,6 +264,166 @@ void _registerTestAuthBloc(AuthRepo repo) {
   getIt.registerFactory<AuthBloc>(() => _buildFakeAuthBloc(repo));
 }
 
+void _registerTestHomeBlocs([ApiHomeRemoteDataSource? remoteDataSource]) {
+  final repository = HomeRepoImpl(
+    remoteDataSource: remoteDataSource ?? _FakeHomeRemoteDataSource(),
+  );
+  getIt.allowReassignment = true;
+  getIt.registerFactory<HomeBloc>(
+    () => HomeBloc(getPitchesUseCase: GetPitchesUseCase(homeRepo: repository)),
+  );
+  getIt.registerFactory<HotOfferBloc>(
+    () => HotOfferBloc(
+      getFeatureOfferUseCase: GetFeatureOfferUseCase(homeRepo: repository),
+    ),
+  );
+  getIt.registerFactory<ChatBloc>(
+    () => ChatBloc(
+      getChatThread: GetChatThreadUseCase(ChatRepositoryImpl(MockChatLocalDataSource())),
+      sendChatMessage: SendChatMessageUseCase(ChatRepositoryImpl(MockChatLocalDataSource())),
+    ),
+  );
+  getIt.registerFactory<PitchBloc>(
+    () => PitchBloc(
+      getPitchDetailsUseCase: GetPitchDetailsUseCase(
+        pitchRepo: PitchRepoImpl(
+          apiPitchRemoteDataSource: const _FakePitchDetailsRemoteDataSource(),
+        ),
+      ),
+    ),
+  );
+}
+
+class _FakePitchDetailsRemoteDataSource implements ApiPitchRemoteDataSource {
+  const _FakePitchDetailsRemoteDataSource({this.delay = Duration.zero});
+  final Duration delay;
+
+  @override
+  Future<details.PitchModel> getPitch(String pitchId) async {
+    if (delay > Duration.zero) {
+      await Future<void>.delayed(delay);
+    }
+    return details.PitchModel(
+      id: pitchId,
+      venueId: 'venue_maadi_01',
+      name: 'Maadi Turf Arena',
+      category: 'outdoor',
+      size: '5v5',
+      pricePerHour: 450,
+      currency: 'EGP',
+      paymentMethod: 'Cash',
+      address: 'St. 216, Degla, Maadi, Cairo',
+      location: const details_loc.PitchLocationModel(
+        address: 'St. 216, Degla, Maadi, Cairo',
+        distanceKm: 2.4,
+        lat: 29.9602,
+        lng: 31.2569,
+      ),
+      photos: const ['/images/pitch_outdoor_1.jpg'],
+      schedule: const [
+        details_sched.PitchScheduleModel(
+          day: 'Mon',
+          date: '2026-12-14',
+          slots: [
+            details_slot.PitchSlotModel(time: '6:00 PM', status: 'free'),
+            details_slot.PitchSlotModel(time: '7:00 PM', status: 'free'),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _FakeOnboardLocalDataSource implements OnboardLocalDataSource {
+  _FakeOnboardLocalDataSource({this.completed = false});
+
+  bool completed;
+
+  @override
+  Future<void> saveOnboardCompleted() async {
+    completed = true;
+  }
+
+  @override
+  Future<bool> isOnboardCompleted() async => completed;
+}
+
+class _FakeAuthLocalDataSource implements AuthLocalDataSource {
+  _FakeAuthLocalDataSource({this.token});
+
+  String? token;
+
+  @override
+  Future<void> saveToken(String token) async {
+    this.token = token;
+  }
+
+  @override
+  Future<String?> getToken() async => token;
+
+  @override
+  Future<void> deleteToken() async {
+    token = null;
+  }
+}
+
+class _FakeSplashLocalDataSource implements SplashLocalDataSource {
+  const _FakeSplashLocalDataSource({
+    this.delay = Duration.zero,
+    this.hasCompletedOnboard = false,
+    this.isSignedIn = false,
+  });
+
+  final Duration delay;
+  final bool hasCompletedOnboard;
+  final bool isSignedIn;
+
+  @override
+  Future<SplashSessionModel> getSplashSession() async {
+    if (delay > Duration.zero) {
+      await Future<void>.delayed(delay);
+    }
+    return SplashSessionModel(
+      hasCompletedOnboard: hasCompletedOnboard,
+      isSignedIn: isSignedIn,
+    );
+  }
+}
+
+void _registerTestStartupBlocs({
+  bool hasCompletedOnboard = false,
+  String? savedToken,
+  Duration splashDelay = const Duration(seconds: 5),
+}) {
+  final onboardDataSource = _FakeOnboardLocalDataSource(
+    completed: hasCompletedOnboard,
+  );
+  final authLocalDataSource = _FakeAuthLocalDataSource(token: savedToken);
+  final onboardRepo = OnboardRepositoryImpl(localDataSource: onboardDataSource);
+  final splashRepo = SplashRepositoryImpl(
+    localDataSource: SplashLocalDataSourceImpl(
+      onboardLocalDataSource: onboardDataSource,
+      authLocalDataSource: authLocalDataSource,
+      delay: splashDelay,
+    ),
+  );
+  getIt.allowReassignment = true;
+  getIt.registerFactory<OnboardBloc>(
+    () => OnboardBloc(
+      completeOnboardUseCase: CompleteOnboardUseCase(
+        onboardRepository: onboardRepo,
+      ),
+    ),
+  );
+  getIt.registerFactory<SplashBloc>(
+    () => SplashBloc(
+      resolveSplashDestinationUseCase: ResolveSplashDestinationUseCase(
+        splashRepository: splashRepo,
+      ),
+    ),
+  );
+}
+
 void _setScreenSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -151,6 +440,8 @@ void main() {
 
   setUp(() {
     _registerTestAuthBloc(_FakeAuthRepo());
+    _registerTestHomeBlocs();
+    _registerTestStartupBlocs();
   });
 
   group('Validation', () {
@@ -173,9 +464,13 @@ void main() {
     test(
       'marks onboarding complete and emits destination for events',
       () async {
-        final dataSource = OnboardLocalDataSourceImpl();
-        final repository = OnboardRepositoryImpl(dataSource);
-        final bloc = OnboardBloc(CompleteOnboardUseCase(repository));
+        final dataSource = _FakeOnboardLocalDataSource();
+        final repository = OnboardRepositoryImpl(localDataSource: dataSource);
+        final bloc = OnboardBloc(
+          completeOnboardUseCase: CompleteOnboardUseCase(
+            onboardRepository: repository,
+          ),
+        );
 
         bloc.add(const OnboardGetStartedPressed());
         await expectLater(
@@ -471,41 +766,172 @@ void main() {
       },
     );
 
-    test('loads mock home data and filters outdoor/indoor pitches', () async {
-      final repository = HomeRepositoryImpl(MockHomeLocalDataSource());
-      final bloc = HomeBloc(GetHomeDataUseCase(repository));
+    test(
+      'loads pitches via GetPitchesUseCase and switches outdoor/indoor',
+      () async {
+        final repository = HomeRepoImpl(
+          remoteDataSource: _FakeHomeRemoteDataSource(),
+        );
+        final bloc = HomeBloc(
+          getPitchesUseCase: GetPitchesUseCase(homeRepo: repository),
+        );
 
-      bloc.add(const HomeStarted());
-      await expectLater(
-        bloc.stream,
-        emitsInOrder([
-          isA<HomeLoading>(),
-          isA<HomeLoaded>()
-              .having((s) => s.data.pitches.length, 'total pitches', 4)
-              .having((s) => s.filteredPitches.length, 'outdoor pitches', 2),
-        ]),
+        bloc.add(const HomeStarted());
+        await expectLater(
+          bloc.stream,
+          emitsInOrder([
+            isA<HomeLoadingState>(),
+            isA<HomeLoadedState>()
+                .having(
+                  (s) => s.selectedCategory,
+                  'category',
+                  PitchCategory.outdoor,
+                )
+                .having((s) => s.totalCount, 'totalCount', 2)
+                .having((s) => s.filteredPitches.length, 'outdoor pitches', 2),
+          ]),
+        );
+
+        bloc.add(const HomeCategorySelected(PitchCategory.indoor));
+        await expectLater(
+          bloc.stream,
+          emitsInOrder([
+            isA<HomeLoadedState>()
+                .having(
+                  (s) => s.selectedCategory,
+                  'category',
+                  PitchCategory.indoor,
+                )
+                .having((s) => s.isLoadingCategory, 'loading', isTrue),
+            isA<HomeLoadedState>()
+                .having(
+                  (s) => s.selectedCategory,
+                  'category',
+                  PitchCategory.indoor,
+                )
+                .having((s) => s.isLoadingCategory, 'loading', isFalse)
+                .having((s) => s.filteredPitches.length, 'indoor pitches', 1),
+          ]),
+        );
+
+        await bloc.close();
+
+        final failureRepo = HomeRepoImpl(
+          remoteDataSource: _FakeHomeRemoteDataSource(shouldFailPitches: true),
+        );
+        final failureBloc = HomeBloc(
+          getPitchesUseCase: GetPitchesUseCase(homeRepo: failureRepo),
+        );
+        failureBloc.add(const HomeStarted());
+        await expectLater(
+          failureBloc.stream,
+          emitsInOrder([
+            isA<HomeLoadingState>(),
+            isA<HomeErrorState>().having(
+              (s) => s.message,
+              'message',
+              contains('Unable to load pitches'),
+            ),
+          ]),
+        );
+        await failureBloc.close();
+      },
+    );
+
+    test(
+      'HotOfferBloc loads multiple offer banners and handles errors',
+      () async {
+        final successRepo = HomeRepoImpl(
+          remoteDataSource: _FakeHomeRemoteDataSource(),
+        );
+        final successBloc = HotOfferBloc(
+          getFeatureOfferUseCase: GetFeatureOfferUseCase(homeRepo: successRepo),
+        );
+
+        successBloc.add(const HotOffersStarted());
+        await expectLater(
+          successBloc.stream,
+          emitsInOrder([
+            isA<HotOfferLoading>(),
+            isA<HotOfferLoaded>()
+                .having((s) => s.offers.length, 'offers count', 2)
+                .having(
+                  (s) => s.offers.first.title,
+                  'first',
+                  '20% Off Night Slots',
+                )
+                .having(
+                  (s) => s.offers.last.title,
+                  'second',
+                  '15% Off Morning Games',
+                ),
+          ]),
+        );
+        await successBloc.close();
+
+        final failureRepo = HomeRepoImpl(
+          remoteDataSource: _FakeHomeRemoteDataSource(shouldFailOffers: true),
+        );
+        final failureBloc = HotOfferBloc(
+          getFeatureOfferUseCase: GetFeatureOfferUseCase(homeRepo: failureRepo),
+        );
+
+        failureBloc.add(const HotOffersStarted());
+        await expectLater(
+          failureBloc.stream,
+          emitsInOrder([
+            isA<HotOfferLoading>(),
+            isA<HotOfferError>().having(
+              (s) => s.errorMessage,
+              'errorMessage',
+              contains('Unable to load offers'),
+            ),
+          ]),
+        );
+        await failureBloc.close();
+      },
+    );
+
+    test('parses live CategoryPitchesModel JSON and resolves relative coverPhoto URLs', () {
+      final model = CategoryPitchesModel.fromJson({
+        'category': 'outdoor',
+        'count': 21,
+        'pitches': [
+          {
+            'id': 'pitch_nasr_03',
+            'venueId': 'venue_nasr_01',
+            'name': 'City Stars Outdoor Field',
+            'category': 'outdoor',
+            'size': '7v7',
+            'location': 'Nasr City, Cairo',
+            'distanceKm': 6.3,
+            'pricePerHour': 750,
+            'currency': 'EGP',
+            'nextFreeSlot': 'Sat, Dec 12 • 6:00 PM',
+            'paymentMethod': 'cash',
+            'coverPhoto': '/images/pitches/nasr-citystars-1.jpg',
+          },
+        ],
+      });
+
+      expect(model.category, PitchCategory.outdoor);
+      expect(model.count, 21);
+      expect(
+        model.pitches.single.coverPhoto,
+        'https://malaeb-api.malaeb-api.workers.dev/images/pitches/nasr-citystars-1.jpg',
       );
-
-      bloc.add(const HomeCategorySelected(PitchCategory.indoor));
-      await expectLater(
-        bloc.stream,
-        emits(
-          isA<HomeLoaded>()
-              .having(
-                (s) => s.selectedCategory,
-                'category',
-                PitchCategory.indoor,
-              )
-              .having((s) => s.filteredPitches.length, 'indoor pitches', 2),
-        ),
+      expect(
+        Endpoints.resolveMediaUrl('https://cdn.example.com/a.jpg'),
+        'https://cdn.example.com/a.jpg',
       );
-
-      await bloc.close();
     });
 
     testWidgets('renders HomeLoadingShimmer for 2s then HomeView and tabs', (
       tester,
     ) async {
+      _registerTestHomeBlocs(
+        _FakeHomeRemoteDataSource(delay: const Duration(seconds: 2)),
+      );
       _setScreenSize(tester, const Size(390, 884));
       AppRouter.router.go(AppRoutes.home);
 
@@ -520,7 +946,42 @@ void main() {
       expect(find.byType(HomeLoadingShimmer), findsNothing);
       expect(find.text('HOT OFFERS'), findsOneWidget);
       expect(find.text('2 Deals Today'), findsOneWidget);
+      expect(find.byType(HotOfferCard), findsNWidgets(2));
+      expect(
+        tester
+            .widgetList<HotOfferCard>(find.byType(HotOfferCard))
+            .first
+            .isFocused,
+        isTrue,
+      );
+      expect(
+        tester
+            .widgetList<HotOfferCard>(find.byType(HotOfferCard))
+            .last
+            .isFocused,
+        isFalse,
+      );
       expect(find.text('20% Off Night Slots'), findsOneWidget);
+      expect(find.text('15% Off Morning Games'), findsOneWidget);
+      expect(find.text('-20%'), findsOneWidget);
+      expect(find.text('-15%'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<HotOfferCard>(find.byType(HotOfferCard))
+            .first
+            .isFocused,
+        isFalse,
+      );
+      expect(
+        tester
+            .widgetList<HotOfferCard>(find.byType(HotOfferCard))
+            .last
+            .isFocused,
+        isTrue,
+      );
       expect(find.text('Maadi Turf Arena'), findsOneWidget);
       expect(find.text('Zamalek Youth Stadium'), findsOneWidget);
 
@@ -541,6 +1002,24 @@ void main() {
       expect(find.text('HOT OFFERS'), findsOneWidget);
     });
 
+    testWidgets('renders empty state when API returns zero pitches', (
+      tester,
+    ) async {
+      _registerTestHomeBlocs(_FakeHomeRemoteDataSource(emptyPitches: true));
+      _setScreenSize(tester, const Size(390, 884));
+      AppRouter.router.go(AppRoutes.home);
+
+      await tester.pumpWidget(const MalaebApp(locale: Locale('en')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No pitches available in this category.'),
+        findsOneWidget,
+      );
+      expect(find.text('0 Pitches'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('renders Arabic RTL HomeView without overflow on 320x568', (
       tester,
     ) async {
@@ -559,114 +1038,43 @@ void main() {
     });
   });
 
-  group('PitchDetailsBloc & PitchDetailsView', () {
-    test(
-      'loads details, ignores booked slot, and updates selections',
-      () async {
-        final repository = PitchDetailsRepositoryImpl(
-          const MockPitchDetailsLocalDataSource(),
-        );
-        final bloc = PitchDetailsBloc(GetPitchDetailsUseCase(repository));
+  group('PitchDetailsView', () {
+    testWidgets('renders PitchDetailsView and interacts with date/time slots', (
+      tester,
+    ) async {
+      _setScreenSize(tester, const Size(390, 884));
+      AppRouter.router.go('${AppRoutes.pitchDetails}/pitch_maadi_01');
 
-        bloc.add(const PitchDetailsStarted(pitchId: 'pitch_1'));
-        await expectLater(
-          bloc.stream,
-          emitsInOrder([
-            isA<PitchDetailsLoading>(),
-            isA<PitchDetailsLoaded>()
-                .having((s) => s.details.name, 'name', 'Maadi Turf Arena')
-                .having((s) => s.selectedSlotIndex, 'first free slot', 1),
-          ]),
-        );
+      await tester.pumpWidget(const MalaebApp(locale: Locale('en')));
+      await tester.pumpAndSettle();
 
-        // Index 0 on day 1 is booked — should be ignored
-        bloc.add(const PitchDetailsSlotSelected(0));
-        bloc.add(const PitchDetailsSlotSelected(2));
-        await expectLater(
-          bloc.stream,
-          emits(
-            isA<PitchDetailsLoaded>().having(
-              (s) => s.selectedSlotIndex,
-              'slot',
-              2,
-            ),
-          ),
-        );
+      expect(find.text('PITCH DETAILS'), findsOneWidget);
+      expect(find.text('MAADI TURF ARENA'), findsOneWidget);
+      expect(find.text('450 EGP • Cash'), findsOneWidget);
 
-        // Switching to Wed Dec 9 auto-selects slot 0 (6:00 PM free)
-        bloc.add(const PitchDetailsDateSelected(1));
-        await expectLater(
-          bloc.stream,
-          emits(
-            isA<PitchDetailsLoaded>()
-                .having((s) => s.selectedDateIndex, 'date', 1)
-                .having((s) => s.selectedSlotIndex, 'slot', 0),
-          ),
-        );
+      await tester.tap(find.text('Mon'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mon, Dec 14 • 6:00 PM'), findsOneWidget);
 
-        await bloc.close();
-      },
-    );
+      await tester.tap(find.text('Book Pitch'));
+      await tester.pumpAndSettle();
+      expect(find.text('This screen will be available soon.'), findsOneWidget);
+    });
 
-    testWidgets(
-      'renders PitchDetailsLoadingShimmer for 2s then interactive PitchDetailsView',
-      (tester) async {
-        _setScreenSize(tester, const Size(390, 884));
-        AppRouter.router.go(AppRoutes.pitchDetails);
+    testWidgets('renders Arabic RTL PitchDetailsView without overflow on 320x568', (
+      tester,
+    ) async {
+      _setScreenSize(tester, const Size(320, 568));
+      AppRouter.router.go('${AppRoutes.pitchDetails}/pitch_maadi_01');
 
-        await tester.pumpWidget(const MalaebApp(locale: Locale('en')));
-        await tester.pump();
+      await tester.pumpWidget(const MalaebApp(locale: Locale('ar')));
+      await tester.pumpAndSettle();
 
-        expect(find.byType(PitchDetailsLoadingShimmer), findsOneWidget);
-
-        await tester.pump(const Duration(seconds: 2));
-        await tester.pumpAndSettle();
-
-        expect(find.byType(PitchDetailsLoadingShimmer), findsNothing);
-        expect(find.text('PITCH DETAILS'), findsOneWidget);
-        expect(find.text('MAADI TURF ARENA'), findsOneWidget);
-        expect(find.text('6:00 PM (Booked)'), findsOneWidget);
-        expect(find.text('7:00 PM (Free)'), findsOneWidget);
-        expect(find.text('450 EGP • Cash'), findsOneWidget);
-
-        // Select Wed Dec 9 and 8:00 PM (Free)
-        await tester.tap(find.text('Dec 9'));
-        await tester.pumpAndSettle();
-        final slotFinder = find.text('8:00 PM (Free)');
-        await tester.ensureVisible(slotFinder);
-        await tester.pumpAndSettle();
-        await tester.tap(slotFinder);
-        await tester.pumpAndSettle();
-
-        expect(find.text('Wed, Dec 9 • 8:00 PM'), findsOneWidget);
-
-        await tester.tap(find.text('Book Pitch'));
-        await tester.pumpAndSettle();
-        expect(
-          find.text('This screen will be available soon.'),
-          findsOneWidget,
-        );
-      },
-    );
-
-    testWidgets(
-      'renders Arabic RTL PitchDetailsView without overflow on 320x568',
-      (tester) async {
-        _setScreenSize(tester, const Size(320, 568));
-        AppRouter.router.go(AppRoutes.pitchDetails);
-
-        await tester.pumpWidget(const MalaebApp(locale: Locale('ar')));
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 2));
-        await tester.pump(const Duration(milliseconds: 50));
-        await tester.pumpAndSettle();
-
-        expect(find.text('تفاصيل الملعب'), findsOneWidget);
-        expect(find.text('اختر اليوم والتاريخ'), findsOneWidget);
-        expect(find.text('احجز الملعب'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
+      expect(find.text('تفاصيل الملعب'), findsOneWidget);
+      expect(find.text('اختر اليوم والتاريخ'), findsOneWidget);
+      expect(find.text('احجز الملعب'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('ChatBloc & ChatView', () {
@@ -847,22 +1255,22 @@ void main() {
 
   group('SplashBloc & SplashView', () {
     test(
-      'resolves onboard, login, and home dynamically from mock session flags',
+      'resolves onboard, login, and home dynamically from session flags',
       () async {
         Future<SplashDestination> resolve({
           required bool hasCompletedOnboard,
           required bool isSignedIn,
         }) async {
           final repository = SplashRepositoryImpl(
-            MockSplashLocalDataSource(
+            localDataSource: _FakeSplashLocalDataSource(
               delay: Duration.zero,
               hasCompletedOnboard: hasCompletedOnboard,
               isSignedIn: isSignedIn,
             ),
           );
           final bloc = SplashBloc(
-            resolveSplashDestination: ResolveSplashDestinationUseCase(
-              repository,
+            resolveSplashDestinationUseCase: ResolveSplashDestinationUseCase(
+              splashRepository: repository,
             ),
           );
           late SplashDestination result;
@@ -938,6 +1346,112 @@ void main() {
 
       expect(find.text('ملاعب خارجية وداخلية'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    test(
+      'SplashLocalDataSourceImpl checks onboard flag and auth token accurately',
+      () async {
+        Future<SplashDestination> resolveFromStorage({
+          required bool completedOnboard,
+          String? token,
+        }) async {
+          final repo = SplashRepositoryImpl(
+            localDataSource: SplashLocalDataSourceImpl(
+              onboardLocalDataSource: _FakeOnboardLocalDataSource(
+                completed: completedOnboard,
+              ),
+              authLocalDataSource: _FakeAuthLocalDataSource(token: token),
+              delay: Duration.zero,
+            ),
+          );
+          final result = await ResolveSplashDestinationUseCase(
+            splashRepository: repo,
+          )();
+          if (result is Success<SplashDestination>) {
+            return result.data;
+          }
+          throw Exception((result as Failure<SplashDestination>).errorMessage);
+        }
+
+        expect(
+          await resolveFromStorage(completedOnboard: false, token: null),
+          SplashDestination.onboard,
+        );
+        expect(
+          await resolveFromStorage(completedOnboard: true, token: null),
+          SplashDestination.login,
+        );
+        expect(
+          await resolveFromStorage(completedOnboard: true, token: '   '),
+          SplashDestination.login,
+        );
+        expect(
+          await resolveFromStorage(completedOnboard: true, token: 'jwt_token'),
+          SplashDestination.home,
+        );
+      },
+    );
+
+    testWidgets(
+      'SplashView navigates to SignInView for returning signed-out user',
+      (tester) async {
+        _registerTestStartupBlocs(hasCompletedOnboard: true, savedToken: null);
+        _setScreenSize(tester, const Size(390, 884));
+        AppRouter.router.go(AppRoutes.splash);
+
+        await tester.pumpWidget(const MalaebApp(locale: Locale('en')));
+        await tester.pump();
+        expect(find.text('BOOK FOOTBALL PITCHES'), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+
+        expect(find.text('WELCOME BACK'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'SplashView navigates to HomeView for returning signed-in user',
+      (tester) async {
+        _registerTestStartupBlocs(
+          hasCompletedOnboard: true,
+          savedToken: 'jwt_token',
+        );
+        _setScreenSize(tester, const Size(390, 884));
+        AppRouter.router.go(AppRoutes.splash);
+
+        await tester.pumpWidget(const MalaebApp(locale: Locale('en')));
+        await tester.pump();
+        expect(find.text('BOOK FOOTBALL PITCHES'), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+
+        expect(find.text('HOT OFFERS'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    test('GetIt container resolves SplashBloc, OnboardBloc, HomeBloc, and HotOfferBloc cleanly', () async {
+      final testGetIt = GetIt.asNewInstance()..init();
+      final splashBloc = testGetIt<SplashBloc>();
+      final onboardBloc = testGetIt<OnboardBloc>();
+      final homeBloc = testGetIt<HomeBloc>();
+      final hotOfferBloc = testGetIt<HotOfferBloc>();
+
+      expect(splashBloc, isA<SplashBloc>());
+      expect(onboardBloc, isA<OnboardBloc>());
+      expect(homeBloc, isA<HomeBloc>());
+      expect(hotOfferBloc, isA<HotOfferBloc>());
+
+      await splashBloc.close();
+      await onboardBloc.close();
+      await homeBloc.close();
+      await hotOfferBloc.close();
+      await testGetIt.reset();
     });
   });
 }

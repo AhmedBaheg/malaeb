@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../domain/entities/pitch_date_slot.dart';
+import 'package:malaeb/core/constants/app_dimensions.dart';
+import 'package:malaeb/core/localization/generated/app_localizations.dart';
+import 'package:malaeb/core/theme/app_text_styles.dart';
+import 'package:malaeb/features/pitch_details/domain/entities/pitch_schedule_entity.dart';
+import 'package:malaeb/features/pitch_details/presentation/widgets/pitch_date_option_card.dart';
+import 'package:malaeb/features/pitch_details/presentation/widgets/pitch_schedule_empty_state.dart';
 
-/// Horizontal row of selectable day and date cards.
 class PitchDatePickerSection extends StatelessWidget {
   const PitchDatePickerSection({
     super.key,
@@ -16,13 +16,24 @@ class PitchDatePickerSection extends StatelessWidget {
     required this.onDateSelected,
   });
 
-  final List<PitchDateSchedule> schedules;
+  final List<PitchScheduleEntity> schedules;
   final int selectedIndex;
   final ValueChanged<int> onDateSelected;
+
+  Widget _buildDateCard(int index) {
+    final schedule = schedules[index];
+    return PitchDateOptionCard(
+      day: schedule.day,
+      date: schedule.date,
+      isSelected: index == selectedIndex,
+      onTap: () => onDateSelected(index),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -31,66 +42,44 @@ class PitchDatePickerSection extends StatelessWidget {
           style: AppTextStyles.brandTitleDark,
         ),
         SizedBox(height: AppDimensions.spaceSm.h),
-        Row(
-          children: List.generate(schedules.length, (index) {
-            final item = schedules[index];
-            final isSelected = index == selectedIndex;
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: index < schedules.length - 1
-                      ? AppDimensions.spaceXs.w
-                      : 0,
-                ),
-                child: InkWell(
-                  onTap: () => onDateSelected(index),
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusSm.r),
-                  child: Container(
-                    constraints: BoxConstraints(
-                      minHeight: AppDimensions.dateOptionHeight.h,
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      vertical: AppDimensions.spaceSm.h,
-                      horizontal: AppDimensions.spaceXxs.w,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.primary
-                          : AppColors.inputFill,
-                      borderRadius: BorderRadius.circular(
-                        AppDimensions.radiusSm.r,
-                      ),
-                      border: isSelected
-                          ? null
-                          : Border.all(
-                              color: AppColors.inputBorder,
-                              width: AppDimensions.inputBorderWidth,
-                            ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          item.dayLabel,
-                          style: isSelected
-                              ? AppTextStyles.labelBadge
-                              : AppTextStyles.labelMuted,
-                        ),
-                        Text(
-                          item.dateLabel,
-                          style: isSelected
-                              ? AppTextStyles.cardTitleLight
-                              : AppTextStyles.cardTitle,
-                        ),
-                      ],
-                    ),
+        if (schedules.isEmpty)
+          const PitchScheduleEmptyState()
+        else if (schedules.length <= 4)
+          Row(
+            children: List.generate(schedules.length, (index) {
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: index < schedules.length - 1
+                        ? AppDimensions.spaceXs.w
+                        : 0,
                   ),
+                  child: _buildDateCard(index),
                 ),
-              ),
-            );
-          }),
-        ),
+              );
+            }),
+          )
+        else
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: List.generate(schedules.length, (index) {
+                return Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: index < schedules.length - 1
+                        ? AppDimensions.spaceXs.w
+                        : 0,
+                  ),
+                  child: SizedBox(
+                    width: AppDimensions.dateOptionScrollWidth.w,
+                    child: _buildDateCard(index),
+                  ),
+                );
+              }),
+            ),
+          ),
       ],
     );
   }
+
 }

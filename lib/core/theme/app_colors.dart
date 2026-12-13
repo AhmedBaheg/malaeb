@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 /// Centralized color palette and gradient tokens for MALAEB.
 abstract final class AppColors {
   static const Color primary = Color(0xFF932C17);
+  static const Color primaryShadow = Color(0x47932C17);
   static const Color badgeGreen = Color(0xFF006D30);
   static const Color splashProgress = Color(0xFFC83E21);
   static const Color splashTrack = Color(0x55FFFFFF);

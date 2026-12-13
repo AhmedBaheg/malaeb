@@ -47,6 +47,10 @@ class _SignInViewState extends State<SignInView> {
       listener: (context, state) {
         if (state is AuthSuccessState) {
           context.go(AppRoutes.home);
+          AppSnackBar.showSuccess(
+            context,
+            'Login successful. Welcome back, ${state.userEntity.fullName}!',
+          );
         } else if (state is AuthFailureState) {
           AppSnackBar.showError(
             context,

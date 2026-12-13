@@ -278,6 +278,12 @@ abstract class AppLocalizations {
   /// **'HOT OFFERS'**
   String get homeHotOffersTitle;
 
+  /// No description provided for @homeDefaultCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Maadi, Cairo'**
+  String get homeDefaultCity;
+
   /// No description provided for @homeDealsToday.
   ///
   /// In en, this message translates to:
@@ -295,6 +301,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'BROWSE PITCHES'**
   String get homeBrowsePitchesTitle;
+
+  /// No description provided for @homeNoPitchesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No pitches available in this category.'**
+  String get homeNoPitchesFound;
 
   /// No description provided for @homePitchesCount.
   ///
@@ -355,6 +367,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PITCH DETAILS'**
   String get pitchDetailsTitle;
+
+  /// No description provided for @pitchDetailsNoSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'No available dates for this pitch.'**
+  String get pitchDetailsNoSchedules;
+
+  /// No description provided for @pitchDetailsNoSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'No time slots available for this date.'**
+  String get pitchDetailsNoSlots;
+
+  /// No description provided for @pitchDetailsMissingPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch information is missing.'**
+  String get pitchDetailsMissingPitch;
 
   /// No description provided for @pitchDetailsSelectDayDate.
   ///

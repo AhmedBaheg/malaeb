@@ -104,6 +104,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeHotOffersTitle => 'أحدث العروض';
 
   @override
+  String get homeDefaultCity => 'المعادي، القاهرة';
+
+  @override
   String homeDealsToday(int count) {
     return '$count عروض اليوم';
   }
@@ -113,6 +116,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeBrowsePitchesTitle => 'تصفح الملاعب';
+
+  @override
+  String get homeNoPitchesFound => 'لا توجد ملاعب متاحة في هذا التصنيف.';
 
   @override
   String homePitchesCount(int count) {
@@ -147,6 +153,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pitchDetailsTitle => 'تفاصيل الملعب';
+
+  @override
+  String get pitchDetailsNoSchedules => 'لا توجد مواعيد متاحة لهذا الملعب.';
+
+  @override
+  String get pitchDetailsNoSlots => 'لا توجد فترات متاحة لهذا اليوم.';
+
+  @override
+  String get pitchDetailsMissingPitch => 'بيانات الملعب غير متوفرة.';
 
   @override
   String get pitchDetailsSelectDayDate => 'اختر اليوم والتاريخ';

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../domain/entities/pitch_date_slot.dart';
+import 'package:malaeb/core/constants/app_dimensions.dart';
+import 'package:malaeb/core/localization/generated/app_localizations.dart';
+import 'package:malaeb/core/theme/app_colors.dart';
+import 'package:malaeb/core/theme/app_text_styles.dart';
+import 'package:malaeb/features/pitch_details/domain/entities/pitch_schedule_entity.dart';
+import 'package:malaeb/features/pitch_details/domain/entities/pitch_slot_entity.dart';
+import 'package:malaeb/features/pitch_details/presentation/widgets/pitch_time_slots_grid.dart';
 
-/// Displays available and booked hourly time slots in a 2-column grid.
 class PitchTimeSlotsSection extends StatelessWidget {
   const PitchTimeSlotsSection({
     super.key,
@@ -16,77 +17,16 @@ class PitchTimeSlotsSection extends StatelessWidget {
     required this.onSlotSelected,
   });
 
-  final PitchDateSchedule schedule;
+  final PitchScheduleEntity? schedule;
   final int selectedSlotIndex;
   final ValueChanged<int> onSlotSelected;
-
-  Widget _buildSlotTile(AppLocalizations l10n, PitchTimeSlot slot, int index) {
-    final isSelected = index == selectedSlotIndex && !slot.isBooked;
-    final bgColor = slot.isBooked
-        ? AppColors.bookedSlotFill
-        : isSelected
-        ? AppColors.primary
-        : AppColors.inputFill;
-    final textStyle = slot.isBooked
-        ? AppTextStyles.slotTextBooked
-        : isSelected
-        ? AppTextStyles.slotTextLight
-        : AppTextStyles.slotTextDark;
-    final label = slot.isBooked
-        ? l10n.pitchDetailsSlotBooked(slot.timeLabel)
-        : l10n.pitchDetailsSlotFree(slot.timeLabel);
-
-    return Expanded(
-      child: InkWell(
-        onTap: slot.isBooked ? null : () => onSlotSelected(index),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusSm.r),
-        child: Container(
-          constraints: BoxConstraints(
-            minHeight: AppDimensions.timeSlotHeight.h,
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.spaceXs.w,
-            vertical: AppDimensions.spaceSm.h,
-          ),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusSm.r),
-            border: slot.isBooked || isSelected
-                ? null
-                : Border.all(
-                    color: AppColors.inputBorder,
-                    width: AppDimensions.inputBorderWidth,
-                  ),
-          ),
-          alignment: Alignment.center,
-          child: Text(label, style: textStyle, textAlign: TextAlign.center),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final slots = schedule.slots;
-    final rows = <Widget>[];
-    for (var i = 0; i < slots.length; i += 2) {
-      rows.add(
-        Row(
-          children: [
-            _buildSlotTile(l10n, slots[i], i),
-            SizedBox(width: AppDimensions.spaceXs.w),
-            if (i + 1 < slots.length)
-              _buildSlotTile(l10n, slots[i + 1], i + 1)
-            else
-              const Expanded(child: SizedBox.shrink()),
-          ],
-        ),
-      );
-      if (i + 2 < slots.length) {
-        rows.add(SizedBox(height: AppDimensions.spaceXs.h));
-      }
-    }
+    final slots = schedule?.slots ?? const <PitchSlotEntity>[];
+    final freeSlotsCount =
+        slots.where((slot) => slot.status.toLowerCase() != 'booked').length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,14 +45,41 @@ class PitchTimeSlotsSection extends StatelessWidget {
             ),
             SizedBox(width: AppDimensions.spaceXs.w),
             Text(
-              l10n.pitchDetailsFreeSlotsCount(schedule.freeSlotsCount),
+              l10n.pitchDetailsFreeSlotsCount(freeSlotsCount),
               style: AppTextStyles.labelGreen,
             ),
           ],
         ),
         SizedBox(height: AppDimensions.spaceSm.h),
-        ...rows,
+        if (slots.isEmpty)
+          _buildEmptyState(l10n)
+        else
+          PitchTimeSlotsGrid(
+            slots: slots,
+            selectedSlotIndex: selectedSlotIndex,
+            onSlotSelected: onSlotSelected,
+          ),
       ],
+    );
+  }
+
+  Widget _buildEmptyState(AppLocalizations l10n) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(AppDimensions.spaceMd.r),
+      decoration: BoxDecoration(
+        color: AppColors.inputFill,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusSm.r),
+        border: Border.all(
+          color: AppColors.inputBorder,
+          width: AppDimensions.inputBorderWidth,
+        ),
+      ),
+      child: Text(
+        l10n.pitchDetailsNoSlots,
+        style: AppTextStyles.bodyMedium,
+        textAlign: TextAlign.center,
+      ),
     );
   }
 }

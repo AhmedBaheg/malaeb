@@ -1,4 +1,4 @@
-import '../../domain/entities/splash_destination.dart';
+import 'package:malaeb/features/splash/domain/entities/splash_destination.dart';
 
 /// Base state class for [SplashBloc].
 sealed class SplashState {

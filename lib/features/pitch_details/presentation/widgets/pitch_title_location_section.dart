@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../core/assets/app_assets.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import 'package:malaeb/core/assets/app_assets.dart';
+import 'package:malaeb/core/constants/app_dimensions.dart';
+import 'package:malaeb/core/localization/generated/app_localizations.dart';
+import 'package:malaeb/core/theme/app_text_styles.dart';
 
 /// Displays pitch uppercase title, hourly price, and full street address.
 class PitchTitleLocationSection extends StatelessWidget {

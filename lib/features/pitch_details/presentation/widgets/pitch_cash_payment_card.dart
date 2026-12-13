@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/assets/app_assets.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import 'package:malaeb/core/assets/app_assets.dart';
+import 'package:malaeb/core/constants/app_dimensions.dart';
+import 'package:malaeb/core/localization/generated/app_localizations.dart';
+import 'package:malaeb/core/theme/app_colors.dart';
+import 'package:malaeb/core/theme/app_text_styles.dart';
 
 /// Card highlighting the cash-at-venue payment policy for the selected pitch.
 class PitchCashPaymentCard extends StatelessWidget {

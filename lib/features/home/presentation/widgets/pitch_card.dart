@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:malaeb/features/home/domain/entities/pitch_category.dart';
+import 'package:malaeb/features/home/domain/entities/pitch_entity.dart';
 
 import '../../../../core/assets/app_assets.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../domain/entities/pitch_category.dart';
-import '../../domain/entities/pitch_entity.dart';
 
 /// Card displaying pitch turf preview, badge, hourly price, and next slot.
 class PitchCard extends StatelessWidget {
@@ -41,12 +41,7 @@ class PitchCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                Image.asset(
-                  pitch.imageAssetPath,
-                  width: double.infinity,
-                  height: AppDimensions.pitchImageHeight.h,
-                  fit: BoxFit.cover,
-                ),
+                _buildCoverImage(),
                 PositionedDirectional(
                   top: AppDimensions.spaceSm.h,
                   start: AppDimensions.spaceSm.w,
@@ -62,7 +57,7 @@ class PitchCard extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      '$categoryLabel • ${pitch.sizeLabel}',
+                      '$categoryLabel • ${pitch.size}',
                       style: AppTextStyles.labelBadge,
                     ),
                   ),
@@ -84,7 +79,7 @@ class PitchCard extends StatelessWidget {
                           children: [
                             Text(pitch.name, style: AppTextStyles.cardTitle),
                             Text(
-                              pitch.locationAndDistance,
+                              '${pitch.location} • ${pitch.distanceKm} km',
                               style: AppTextStyles.bodyMedium,
                             ),
                           ],
@@ -122,7 +117,7 @@ class PitchCard extends StatelessWidget {
                               SizedBox(width: AppDimensions.spaceXxs.w),
                               Flexible(
                                 child: Text(
-                                  pitch.nextSlot,
+                                  pitch.nextFreeSlot,
                                   style: AppTextStyles.labelGreen,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -144,6 +139,34 @@ class PitchCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCoverImage() {
+    final placeholder = Container(
+      width: double.infinity,
+      height: AppDimensions.pitchImageHeight.h,
+      color: AppColors.shimmerBase,
+      alignment: Alignment.center,
+      child: const Icon(Icons.stadium_outlined, color: AppColors.textMuted),
+    );
+    if (pitch.coverPhoto.startsWith('http://') ||
+        pitch.coverPhoto.startsWith('https://')) {
+      return Image.network(
+        pitch.coverPhoto,
+        width: double.infinity,
+        height: AppDimensions.pitchImageHeight.h,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => placeholder,
+      );
+    }
+    if (pitch.coverPhoto.isEmpty) return placeholder;
+    return Image.asset(
+      pitch.coverPhoto,
+      width: double.infinity,
+      height: AppDimensions.pitchImageHeight.h,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => placeholder,
     );
   }
 }

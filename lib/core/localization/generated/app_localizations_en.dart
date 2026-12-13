@@ -104,6 +104,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHotOffersTitle => 'HOT OFFERS';
 
   @override
+  String get homeDefaultCity => 'Maadi, Cairo';
+
+  @override
   String homeDealsToday(int count) {
     return '$count Deals Today';
   }
@@ -113,6 +116,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeBrowsePitchesTitle => 'BROWSE PITCHES';
+
+  @override
+  String get homeNoPitchesFound => 'No pitches available in this category.';
 
   @override
   String homePitchesCount(int count) {
@@ -147,6 +153,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pitchDetailsTitle => 'PITCH DETAILS';
+
+  @override
+  String get pitchDetailsNoSchedules => 'No available dates for this pitch.';
+
+  @override
+  String get pitchDetailsNoSlots => 'No time slots available for this date.';
+
+  @override
+  String get pitchDetailsMissingPitch => 'Pitch information is missing.';
 
   @override
   String get pitchDetailsSelectDayDate => 'SELECT DAY & DATE';

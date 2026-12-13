@@ -52,6 +52,10 @@ class _CreateAccountViewState extends State<CreateAccountView> {
       listener: (context, state) {
         if (state is AuthSuccessState) {
           context.go(AppRoutes.home);
+          AppSnackBar.showSuccess(
+            context,
+            'Registration successful. Welcome, ${state.userEntity.fullName}!',
+          );
         } else if (state is AuthFailureState) {
           AppSnackBar.showError(
             context,

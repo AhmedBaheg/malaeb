@@ -1,4 +1,4 @@
-import '../../domain/entities/splash_destination.dart';
+import 'package:malaeb/features/splash/domain/entities/splash_destination.dart';
 
 /// Data model for [SplashSession] supporting map serialization.
 class SplashSessionModel {

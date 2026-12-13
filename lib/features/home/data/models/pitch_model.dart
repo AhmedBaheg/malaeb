@@ -1,72 +1,104 @@
+import 'package:malaeb/core/utils/endpoints.dart';
+
 import '../../domain/entities/pitch_category.dart';
 import '../../domain/entities/pitch_entity.dart';
 
-/// Data model for [PitchEntity] supporting map serialization.
 class PitchModel {
+  final String id;
+  final String venueId;
+  final String name;
+  final PitchCategory category;
+  final String size;
+  final String location;
+  final double distanceKm;
+  final int pricePerHour;
+  final String currency;
+  final String nextFreeSlot;
+  final String paymentMethod;
+  final String coverPhoto;
+
   const PitchModel({
     required this.id,
+    required this.venueId,
     required this.name,
-    required this.locationAndDistance,
-    required this.pricePerHour,
-    required this.nextSlot,
-    required this.paymentMethod,
     required this.category,
-    required this.sizeLabel,
-    required this.imageAssetPath,
+    required this.size,
+    required this.location,
+    required this.distanceKm,
+    required this.pricePerHour,
+    required this.currency,
+    required this.nextFreeSlot,
+    required this.paymentMethod,
+    required this.coverPhoto,
   });
 
-  final String id;
-  final String name;
-  final String locationAndDistance;
-  final int pricePerHour;
-  final String nextSlot;
-  final String paymentMethod;
-  final PitchCategory category;
-  final String sizeLabel;
-  final String imageAssetPath;
-
-  factory PitchModel.fromMap(Map<String, dynamic> map) {
-    final categoryName = map['category'] as String? ?? 'outdoor';
+  factory PitchModel.fromJson(Map<String, dynamic> json) {
     return PitchModel(
-      id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? '',
-      locationAndDistance: map['locationAndDistance'] as String? ?? '',
-      pricePerHour: map['pricePerHour'] as int? ?? 0,
-      nextSlot: map['nextSlot'] as String? ?? '',
-      paymentMethod: map['paymentMethod'] as String? ?? '',
-      category: categoryName == 'indoor'
-          ? PitchCategory.indoor
-          : PitchCategory.outdoor,
-      sizeLabel: map['sizeLabel'] as String? ?? '',
-      imageAssetPath: map['imageAssetPath'] as String? ?? '',
+      id: json['id'] as String? ?? '',
+      venueId: json['venueId'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      category: PitchCategory.fromJson(json['category'] as String?),
+      size: json['size'] as String? ?? '',
+      location: json['location'] as String? ?? '',
+      distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0.0,
+      pricePerHour: (json['pricePerHour'] as num?)?.toInt() ?? 0,
+      currency: json['currency'] as String? ?? '',
+      nextFreeSlot: json['nextFreeSlot'] as String? ?? '',
+      paymentMethod: json['paymentMethod'] as String? ?? '',
+      coverPhoto: Endpoints.resolveMediaUrl(
+        json['coverPhoto'] as String? ?? '',
+      ),
     );
   }
 
-  Map<String, dynamic> toMap() {
+  factory PitchModel.fromEntity(PitchEntity entity) {
+    return PitchModel(
+      id: entity.id,
+      venueId: entity.venueId,
+      name: entity.name,
+      category: entity.category,
+      size: entity.size,
+      location: entity.location,
+      distanceKm: entity.distanceKm,
+      pricePerHour: entity.pricePerHour,
+      currency: entity.currency,
+      nextFreeSlot: entity.nextFreeSlot,
+      paymentMethod: entity.paymentMethod,
+      coverPhoto: entity.coverPhoto,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'venueId': venueId,
       'name': name,
-      'locationAndDistance': locationAndDistance,
-      'pricePerHour': pricePerHour,
-      'nextSlot': nextSlot,
-      'paymentMethod': paymentMethod,
       'category': category.name,
-      'sizeLabel': sizeLabel,
-      'imageAssetPath': imageAssetPath,
+      'size': size,
+      'location': location,
+      'distanceKm': distanceKm,
+      'pricePerHour': pricePerHour,
+      'currency': currency,
+      'nextFreeSlot': nextFreeSlot,
+      'paymentMethod': paymentMethod,
+      'coverPhoto': coverPhoto,
     };
   }
 
   PitchEntity toEntity() {
     return PitchEntity(
       id: id,
+      venueId: venueId,
       name: name,
-      locationAndDistance: locationAndDistance,
-      pricePerHour: pricePerHour,
-      nextSlot: nextSlot,
-      paymentMethod: paymentMethod,
       category: category,
-      sizeLabel: sizeLabel,
-      imageAssetPath: imageAssetPath,
+      size: size,
+      location: location,
+      distanceKm: distanceKm,
+      pricePerHour: pricePerHour,
+      currency: currency,
+      nextFreeSlot: nextFreeSlot,
+      paymentMethod: paymentMethod,
+      coverPhoto: coverPhoto,
     );
   }
 }

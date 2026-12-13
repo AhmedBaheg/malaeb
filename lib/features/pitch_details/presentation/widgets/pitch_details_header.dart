@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../core/assets/app_assets.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import 'package:malaeb/core/assets/app_assets.dart';
+import 'package:malaeb/core/constants/app_dimensions.dart';
+import 'package:malaeb/core/theme/app_colors.dart';
+import 'package:malaeb/core/theme/app_text_styles.dart';
 
 /// Contextual top header with back navigation, title, and venue chat button.
 class PitchDetailsHeader extends StatelessWidget {

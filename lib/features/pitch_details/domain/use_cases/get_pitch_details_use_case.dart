@@ -1,13 +1,15 @@
-import '../entities/pitch_details.dart';
-import '../repositories/pitch_details_repository.dart';
+import 'package:injectable/injectable.dart';
+import 'package:malaeb/core/result/result.dart';
+import 'package:malaeb/features/pitch_details/domain/entities/pitch_entity.dart';
+import 'package:malaeb/features/pitch_details/domain/repo/pitch_repo.dart';
 
-/// Fetches full pitch details, photos, and schedules for a given pitch ID.
+@lazySingleton
 class GetPitchDetailsUseCase {
-  const GetPitchDetailsUseCase(this._repository);
+  GetPitchDetailsUseCase({required this._pitchRepo});
 
-  final PitchDetailsRepository _repository;
+  final PitchRepo _pitchRepo;
 
-  Future<PitchDetails> call({required String pitchId}) {
-    return _repository.getPitchDetails(pitchId: pitchId);
+  Future<Result<PitchEntity>> call(String pitchId) {
+    return _pitchRepo.getPitch(pitchId);
   }
 }

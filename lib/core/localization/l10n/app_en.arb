@@ -48,6 +48,7 @@
   "authInvalidCredentials": "Invalid phone number or password.",
   "authPhoneAlreadyRegistered": "This phone number is already registered.",
   "homeHotOffersTitle": "HOT OFFERS",
+  "homeDefaultCity": "Maadi, Cairo",
   "homeDealsToday": "{count} Deals Today",
   "@homeDealsToday": {
     "placeholders": {
@@ -58,6 +59,7 @@
   },
   "homeBookDeal": "Book Deal",
   "homeBrowsePitchesTitle": "BROWSE PITCHES",
+  "homeNoPitchesFound": "No pitches available in this category.",
   "homePitchesCount": "{count} Pitches",
   "@homePitchesCount": {
     "placeholders": {
@@ -82,6 +84,9 @@
   "homeNavChat": "Chat",
   "homeNavProfile": "Profile",
   "pitchDetailsTitle": "PITCH DETAILS",
+  "pitchDetailsNoSchedules": "No available dates for this pitch.",
+  "pitchDetailsNoSlots": "No time slots available for this date.",
+  "pitchDetailsMissingPitch": "Pitch information is missing.",
   "pitchDetailsSelectDayDate": "SELECT DAY & DATE",
   "pitchDetailsAvailableTimes": "AVAILABLE TIMES",
   "pitchDetailsFreeSlotsCount": "{count} Free Slots",

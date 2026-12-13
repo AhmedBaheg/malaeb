@@ -1,6 +1,8 @@
-/// Repository contract for persisting onboarding completion state.
-abstract interface class OnboardRepository {
-  Future<void> markOnboardCompleted();
+import 'package:malaeb/core/result/result.dart';
 
-  Future<bool> isOnboardCompleted();
+/// Repository contract for persisting onboarding completion state.
+abstract class OnboardRepository {
+  Future<Result<void>> markOnboardCompleted();
+
+  Future<Result<bool>> isOnboardCompleted();
 }
