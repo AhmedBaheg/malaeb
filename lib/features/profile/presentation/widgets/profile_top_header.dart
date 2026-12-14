@@ -10,7 +10,7 @@ import '../../../../core/theme/app_text_styles.dart';
 class ProfileTopHeader extends StatelessWidget {
   const ProfileTopHeader({super.key, required this.onEditTap});
 
-  final VoidCallback onEditTap;
+  final VoidCallback? onEditTap;
 
   @override
   Widget build(BuildContext context) {
@@ -41,21 +41,20 @@ class ProfileTopHeader extends StatelessWidget {
             ),
           ),
           SizedBox(width: AppDimensions.spaceXs.w),
-          InkWell(
-            onTap: onEditTap,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusFull.r),
-            child: Container(
-              width: AppDimensions.backButtonSize.r,
-              height: AppDimensions.backButtonSize.r,
-              decoration: const BoxDecoration(
-                color: AppColors.chatIconBackground,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.edit_outlined,
-                size: AppDimensions.inputIconSize.r,
-                color: AppColors.textDark,
+          Material(
+            color: AppColors.chatIconBackground,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onEditTap,
+              child: SizedBox(
+                width: AppDimensions.backButtonSize.r,
+                height: AppDimensions.backButtonSize.r,
+                child: Icon(
+                  Icons.edit_outlined,
+                  size: AppDimensions.inputIconSize.r,
+                  color: AppColors.textDark,
+                ),
               ),
             ),
           ),

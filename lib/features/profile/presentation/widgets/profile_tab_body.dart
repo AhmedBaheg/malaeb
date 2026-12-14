@@ -1,104 +1,91 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/assets/app_assets.dart';
-import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/routing/routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
-import '../manager/profile_bloc.dart';
-import '../manager/profile_state.dart';
-import 'profile_action_tile.dart';
-import 'profile_identity_card.dart';
-import 'profile_stats_row.dart';
-import 'profile_top_header.dart';
-import 'profile_upcoming_booking_card.dart';
+import '../../../auth/presentation/manager/auth_bloc.dart';
+import '../../../auth/presentation/manager/auth_event.dart';
+import '../../../auth/presentation/manager/auth_state.dart';
+import '../manager/profile/profile_bloc.dart';
+import 'profile_content.dart';
+import 'profile_error_view.dart';
+import 'profile_loading_view.dart';
 
-/// Shared player profile body rendered inside the Home Profile tab and ProfileView.
+/// Profile UI connected to [ProfileBloc] and [AuthBloc].
 class ProfileTabBody extends StatelessWidget {
-  const ProfileTabBody({super.key, this.onMessageVenueTap});
+  const ProfileTabBody({
+    super.key,
+    this.onMessageVenueTap,
+    this.onEditTap,
+    this.onSavedPitchesTap,
+    this.onSignOutTap,
+  });
 
   final VoidCallback? onMessageVenueTap;
-
-  void _handleSignOut(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    AppSnackBar.showInfo(context, l10n.profileSignedOutInfo);
-    context.go(AppRoutes.login);
-  }
+  final VoidCallback? onEditTap;
+  final VoidCallback? onSavedPitchesTap;
+  final VoidCallback? onSignOutTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SafeArea(
-      bottom: false,
+    final resolvedEditTap =
+        onEditTap ??
+        () => AppSnackBar.showInfo(context, l10n.profileEditComingSoon);
+    final resolvedSavedPitchesTap =
+        onSavedPitchesTap ??
+        () => AppSnackBar.showInfo(context, l10n.profileSavedPitchesInfo);
+    final resolvedMessageVenueTap =
+        onMessageVenueTap ?? () => context.push(AppRoutes.chat);
+    final resolvedSignOutTap =
+        onSignOutTap ??
+        () {
+          final authBloc = context.read<AuthBloc>();
+          if (authBloc.state is AuthInitialState) {
+            authBloc.add(const AuthSignOutSubmitted());
+          }
+        };
+
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (previous, current) =>
+          (previous is AuthLoadingState && current is AuthInitialState) ||
+          current is AuthFailureState,
+      listener: (context, state) {
+        if (state is AuthInitialState) {
+          context.go(AppRoutes.login);
+          AppSnackBar.showInfo(context, l10n.profileSignedOutInfo);
+        } else if (state is AuthFailureState) {
+          AppSnackBar.showError(context, state.errorMessage);
+        }
+      },
       child: BlocBuilder<ProfileBloc, ProfileState>(
         builder: (context, state) {
-          if (state is ProfileLoading || state is ProfileInitial) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+          if (state is ProfileInitialState || state is ProfileLoadingState) {
+            return ProfileLoadingView(onEditTap: resolvedEditTap);
+          }
+
+          if (state is ProfileFailureState) {
+            return ProfileErrorView(
+              errorMessage: state.errorMessage,
+              onEditTap: resolvedEditTap,
+              onRetry: () =>
+                  context.read<ProfileBloc>().add(const GetProfileEvent()),
             );
           }
-          if (state is ProfileError) {
-            return Center(child: Text(state.message));
+
+          if (state is ProfileSuccessState) {
+            return ProfileContent(
+              profile: state.profile,
+              onEditTap: resolvedEditTap,
+              onMessageVenueTap: resolvedMessageVenueTap,
+              onSavedPitchesTap: resolvedSavedPitchesTap,
+              onSignOutTap: resolvedSignOutTap,
+            );
           }
-          final profile = (state as ProfileLoaded).profile;
-          return Column(
-            children: [
-              ProfileTopHeader(
-                onEditTap: () =>
-                    AppSnackBar.showInfo(context, l10n.profileEditComingSoon),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppDimensions.screenHorizontalPadding.w,
-                    vertical: AppDimensions.spaceLg.h,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ProfileIdentityCard(profile: profile),
-                      SizedBox(height: AppDimensions.spaceLg.h),
-                      ProfileStatsRow(
-                        matchesCount: profile.matchesCount,
-                        upcomingCount: profile.upcomingCount,
-                        paymentMethodLabel: profile.paymentMethodLabel,
-                      ),
-                      if (profile.upcomingBooking != null) ...[
-                        SizedBox(height: AppDimensions.spaceLg.h),
-                        ProfileUpcomingBookingCard(
-                          booking: profile.upcomingBooking!,
-                          onMessageVenueTap:
-                              onMessageVenueTap ??
-                              () => context.push(AppRoutes.chat),
-                        ),
-                      ],
-                      SizedBox(height: AppDimensions.spaceLg.h),
-                      ProfileActionTile(
-                        iconPath: AppAssets.heartIcon,
-                        label: l10n.profileSavedPitches,
-                        onTap: () => AppSnackBar.showInfo(
-                          context,
-                          l10n.profileSavedPitchesInfo,
-                        ),
-                      ),
-                      SizedBox(height: AppDimensions.spaceXs.h),
-                      ProfileActionTile(
-                        iconPath: AppAssets.signOutIcon,
-                        label: l10n.profileSignOut,
-                        iconSize: AppDimensions.profileSignOutIconSize,
-                        isDestructive: true,
-                        onTap: () => _handleSignOut(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          );
+
+          return const SizedBox.shrink();
         },
       ),
     );

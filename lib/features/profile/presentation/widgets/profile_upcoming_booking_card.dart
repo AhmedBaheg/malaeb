@@ -5,9 +5,9 @@ import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../domain/entities/player_profile.dart';
+import '../../domain/entities/upcoming_booking_entity.dart';
 
-/// Upcoming booking section with venue details, cash badge, and chat trigger.
+/// Card displaying the player's next upcoming booking and venue chat action.
 class ProfileUpcomingBookingCard extends StatelessWidget {
   const ProfileUpcomingBookingCard({
     super.key,
@@ -15,114 +15,108 @@ class ProfileUpcomingBookingCard extends StatelessWidget {
     required this.onMessageVenueTap,
   });
 
-  final UpcomingBooking booking;
-  final VoidCallback onMessageVenueTap;
+  final UpcomingBookingEntity booking;
+  final VoidCallback? onMessageVenueTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.profileUpcomingBookingTitle,
-          style: AppTextStyles.brandTitleDark,
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(AppDimensions.spaceMd.r),
+      decoration: BoxDecoration(
+        color: AppColors.inputFill,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLg.r),
+        border: Border.all(
+          color: AppColors.inputBorder,
+          width: AppDimensions.inputBorderWidth,
         ),
-        SizedBox(height: AppDimensions.spaceSm.h),
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(AppDimensions.spaceMd.r),
-          decoration: BoxDecoration(
-            color: AppColors.inputFill,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusLg.r),
-            border: Border.all(
-              color: AppColors.inputBorder,
-              width: AppDimensions.inputBorderWidth,
-            ),
-          ),
-          child: Column(
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(booking.venueName, style: AppTextStyles.cardTitle),
-                        Text(
-                          booking.scheduleLabel,
-                          style: AppTextStyles.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: AppDimensions.spaceXs.w),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppDimensions.offerBadgeHorizontalPadding.w,
-                      vertical: AppDimensions.badgeVerticalPadding.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.cashIconMint,
-                      borderRadius: BorderRadius.circular(
-                        AppDimensions.radiusFull.r,
-                      ),
-                    ),
-                    child: Text(
-                      booking.paymentBadge,
-                      style: AppTextStyles.labelGreen,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppDimensions.spaceXs.h),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.only(top: AppDimensions.spaceXs.h),
-                decoration: const BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: AppColors.inputBorder,
-                      width: AppDimensions.inputBorderWidth,
-                    ),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      child: Text(
-                        l10n.profileDueAtGate(booking.priceEgp),
-                        style: AppTextStyles.cardPrice,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    Text(
+                      booking.pitchName,
+                      style: AppTextStyles.cardTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(width: AppDimensions.spaceXs.w),
-                    InkWell(
-                      onTap: onMessageVenueTap,
-                      borderRadius: BorderRadius.circular(
-                        AppDimensions.radiusSm.r,
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: AppDimensions.spaceXxs.h,
-                        ),
-                        child: Text(
-                          l10n.profileMessageVenue,
-                          style: AppTextStyles.linkSmall,
-                        ),
-                      ),
+                    SizedBox(height: AppDimensions.spaceXxs.h),
+                    Text(
+                      '${booking.date} • ${booking.slotTime}',
+                      style: AppTextStyles.bodyMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
+              SizedBox(width: AppDimensions.spaceXs.w),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppDimensions.offerBadgeHorizontalPadding.w,
+                  vertical: AppDimensions.badgeVerticalPadding.h,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.cashIconMint,
+                  borderRadius: BorderRadius.circular(
+                    AppDimensions.radiusFull.r,
+                  ),
+                ),
+                child: Text(
+                  booking.paymentMethod,
+                  style: AppTextStyles.labelGreen,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
-        ),
-      ],
+          SizedBox(height: AppDimensions.spaceSm.h),
+          Divider(
+            height: AppDimensions.inputBorderWidth,
+            thickness: AppDimensions.inputBorderWidth,
+            color: AppColors.inputBorder,
+          ),
+          SizedBox(height: AppDimensions.spaceSm.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.profileDueAtGate(booking.amountDue.round()),
+                  style: AppTextStyles.cardPrice,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              SizedBox(width: AppDimensions.spaceXs.w),
+              InkWell(
+                onTap: onMessageVenueTap,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSm.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppDimensions.spaceXs.w,
+                    vertical: AppDimensions.spaceXxs.h,
+                  ),
+                  child: Text(
+                    l10n.profileMessageVenue,
+                    style: AppTextStyles.linkSmall,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

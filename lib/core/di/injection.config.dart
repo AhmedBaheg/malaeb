@@ -75,6 +75,18 @@ import 'package:malaeb/features/pitch_details/presentation/manager/booking/book_
     as _i819;
 import 'package:malaeb/features/pitch_details/presentation/manager/pitch_bloc.dart'
     as _i111;
+import 'package:malaeb/features/profile/data/data_source/remote/api_profile_remote_data_source.dart'
+    as _i76;
+import 'package:malaeb/features/profile/data/data_source/remote/api_profile_remote_data_source_impl.dart'
+    as _i667;
+import 'package:malaeb/features/profile/data/repo/profile_repo_impl.dart'
+    as _i259;
+import 'package:malaeb/features/profile/domain/repo/profile_repo.dart'
+    as _i1039;
+import 'package:malaeb/features/profile/domain/use_cases/get_profile_use_case.dart'
+    as _i783;
+import 'package:malaeb/features/profile/presentation/manager/profile/profile_bloc.dart'
+    as _i504;
 import 'package:malaeb/features/splash/data/data_sources/local/splash_local_data_source.dart'
     as _i849;
 import 'package:malaeb/features/splash/data/data_sources/local/splash_local_data_source_impl.dart'
@@ -118,6 +130,11 @@ extension GetItInjectableX on _i174.GetIt {
         storage: gh<_i558.FlutterSecureStorage>(),
       ),
     );
+    gh.lazySingleton<_i76.ApiProfileRemoteDataSource>(
+      () => _i667.ApiProfileRemoteDataSourceImpl(
+        apiService: gh<_i361.ApiService>(),
+      ),
+    );
     gh.lazySingleton<_i313.ApiPitchRemoteDataSource>(
       () => _i678.ApiPitchRemoteDataSourceImpl(
         apiService: gh<_i361.ApiService>(),
@@ -155,10 +172,18 @@ extension GetItInjectableX on _i174.GetIt {
         localDataSource: gh<_i849.SplashLocalDataSource>(),
       ),
     );
+    gh.lazySingleton<_i1039.ProfileRepo>(
+      () => _i259.ProfileRepoImpl(
+        apiProfileRemoteDataSource: gh<_i76.ApiProfileRemoteDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i913.PitchRepo>(
       () => _i134.PitchRepoImpl(
         apiPitchRemoteDataSource: gh<_i313.ApiPitchRemoteDataSource>(),
       ),
+    );
+    gh.lazySingleton<_i783.GetProfileUseCase>(
+      () => _i783.GetProfileUseCase(profileRepo: gh<_i1039.ProfileRepo>()),
     );
     gh.lazySingleton<_i999.HomeRepo>(
       () => _i643.HomeRepoImpl(
@@ -223,6 +248,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i522.HotOfferBloc(
         getFeatureOfferUseCase: gh<_i272.GetFeatureOfferUseCase>(),
       ),
+    );
+    gh.factory<_i504.ProfileBloc>(
+      () => _i504.ProfileBloc(getProfileUseCase: gh<_i783.GetProfileUseCase>()),
     );
     gh.factory<_i140.SplashBloc>(
       () => _i140.SplashBloc(

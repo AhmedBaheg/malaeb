@@ -6,6 +6,7 @@ import '../../../../core/assets/app_assets.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import 'home_profile_avatar.dart';
 
 /// Top app header displaying the brand emblem, active city, and profile trigger.
 class HomeTopHeader extends StatelessWidget {
@@ -94,21 +95,7 @@ class HomeTopHeader extends StatelessWidget {
             ),
           ),
           SizedBox(width: AppDimensions.spaceXs.w),
-          InkWell(
-            onTap: onProfileTap,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusFull.r),
-            child: Container(
-              width: AppDimensions.backButtonSize.r,
-              height: AppDimensions.backButtonSize.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.inputBorder,
-                  width: AppDimensions.inputBorderWidth,
-                ),
-              ),
-            ),
-          ),
+          HomeProfileAvatar(onTap: onProfileTap),
         ],
       ),
     );

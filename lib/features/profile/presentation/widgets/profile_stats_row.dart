@@ -6,7 +6,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
-/// Three-column horizontal summary row showing matches, upcoming, and payment.
+/// Three-column horizontal summary row. Values are supplied by the host UI.
 class ProfileStatsRow extends StatelessWidget {
   const ProfileStatsRow({
     super.key,
@@ -15,8 +15,8 @@ class ProfileStatsRow extends StatelessWidget {
     required this.paymentMethodLabel,
   });
 
-  final int matchesCount;
-  final int upcomingCount;
+  final String matchesCount;
+  final String upcomingCount;
   final String paymentMethodLabel;
 
   Widget _statCard({
@@ -45,6 +45,7 @@ class ProfileStatsRow extends StatelessWidget {
                 style: AppTextStyles.headingLarge.copyWith(color: valueColor),
               ),
             ),
+            SizedBox(height: AppDimensions.spaceXxs.h),
             Text(
               label,
               style: AppTextStyles.labelMuted,
@@ -61,26 +62,29 @@ class ProfileStatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
-      children: [
-        _statCard(
-          value: '$matchesCount',
-          label: l10n.profileMatchesLabel,
-          valueColor: AppColors.primary,
-        ),
-        SizedBox(width: AppDimensions.spaceSm.w),
-        _statCard(
-          value: '$upcomingCount',
-          label: l10n.profileUpcomingLabel,
-          valueColor: AppColors.badgeGreen,
-        ),
-        SizedBox(width: AppDimensions.spaceSm.w),
-        _statCard(
-          value: paymentMethodLabel,
-          label: l10n.profilePaymentLabel,
-          valueColor: AppColors.textDark,
-        ),
-      ],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _statCard(
+            value: matchesCount,
+            label: l10n.profileMatchesLabel,
+            valueColor: AppColors.primary,
+          ),
+          SizedBox(width: AppDimensions.spaceSm.w),
+          _statCard(
+            value: upcomingCount,
+            label: l10n.profileUpcomingLabel,
+            valueColor: AppColors.badgeGreen,
+          ),
+          SizedBox(width: AppDimensions.spaceSm.w),
+          _statCard(
+            value: paymentMethodLabel,
+            label: l10n.profilePaymentLabel,
+            valueColor: AppColors.textDark,
+          ),
+        ],
+      ),
     );
   }
 }

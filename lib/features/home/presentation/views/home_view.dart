@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_navigation_bar.dart';
 import '../../../chat/presentation/widgets/chat_tab_body.dart';
-import '../../../profile/presentation/widgets/profile_tab_body.dart';
+import '../../../profile/presentation/views/profile_view.dart';
 import '../manager/home_nav_cubit.dart';
 import '../widgets/home_tab_body.dart';
 
@@ -20,7 +20,8 @@ class HomeView extends StatelessWidget {
         onProfileTap: () => navCubit.selectTab(HomeNavCubit.profileIndex),
       ),
       const ChatTabBody(),
-      ProfileTabBody(
+      ProfileView(
+        useScaffold: false,
         onMessageVenueTap: () => navCubit.selectTab(HomeNavCubit.chatIndex),
       ),
     ];

@@ -22,11 +22,6 @@ import '../../features/home/presentation/manager/hot_offer_bloc/hot_offer_event.
 import '../../features/home/presentation/views/home_view.dart';
 import '../../features/onboard/presentation/manager/onboard_bloc.dart';
 import '../../features/onboard/presentation/views/onboard_view.dart';
-import '../../features/profile/data/data_sources/local/mock_profile_local_data_source.dart';
-import '../../features/profile/data/repositories/profile_repository_impl.dart';
-import '../../features/profile/domain/use_cases/get_player_profile_use_case.dart';
-import '../../features/profile/presentation/manager/profile_bloc.dart';
-import '../../features/profile/presentation/manager/profile_event.dart';
 import '../../features/profile/presentation/views/profile_view.dart';
 import '../../features/splash/presentation/manager/splash_bloc.dart';
 import '../../features/splash/presentation/manager/splash_event.dart';
@@ -109,9 +104,6 @@ abstract final class AppRouter {
             BlocProvider<ChatBloc>(
               create: (_) => _createChatBloc()..add(const ChatStarted()),
             ),
-            BlocProvider<ProfileBloc>(
-              create: (_) => _createProfileBloc()..add(const ProfileStarted()),
-            ),
           ],
           child: const HomeView(),
         ),
@@ -141,10 +133,7 @@ abstract final class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.profile,
-        builder: (context, state) => BlocProvider<ProfileBloc>(
-          create: (_) => _createProfileBloc()..add(const ProfileStarted()),
-          child: const ProfileView(),
-        ),
+        builder: (context, state) => const ProfileView(),
       ),
       GoRoute(
         path: AppRoutes.bookingCheckout,
@@ -155,13 +144,6 @@ abstract final class AppRouter {
 
   static OnboardBloc _createOnboardBloc() {
     return getIt<OnboardBloc>();
-  }
-
-  static ProfileBloc _createProfileBloc() {
-    final repository = ProfileRepositoryImpl(
-      const MockProfileLocalDataSource(),
-    );
-    return ProfileBloc(getPlayerProfile: GetPlayerProfileUseCase(repository));
   }
 
   static SplashBloc _createSplashBloc() {

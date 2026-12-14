@@ -20,7 +20,7 @@ class ProfileActionTile extends StatelessWidget {
 
   final String iconPath;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final double iconSize;
   final bool isDestructive;
 
@@ -31,20 +31,18 @@ class ProfileActionTile extends StatelessWidget {
 
     return Material(
       color: AppColors.inputFill,
-      borderRadius: BorderRadius.circular(AppDimensions.radiusLg.r),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLg.r),
+        side: const BorderSide(
+          color: AppColors.inputBorder,
+          width: AppDimensions.inputBorderWidth,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusLg.r),
-        child: Container(
-          width: double.infinity,
+        child: Padding(
           padding: EdgeInsets.all(AppDimensions.spaceMd.r),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppDimensions.radiusLg.r),
-            border: Border.all(
-              color: AppColors.inputBorder,
-              width: AppDimensions.inputBorderWidth,
-            ),
-          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -59,6 +57,7 @@ class ProfileActionTile extends StatelessWidget {
                           iconPath,
                           width: iconSize.r,
                           height: iconSize.r,
+                          matchTextDirection: isDestructive,
                         ),
                       ),
                     ),
